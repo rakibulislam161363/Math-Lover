@@ -1,12 +1,10 @@
 import Link from "next/link";
-import CircuitBackground from "./CircuitBackground";
-import Navbar from "./Navbar";
+import CircuitBackground from "../CircuitBackground";
 
 export default function Home() {
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#02090e]">
       <CircuitBackground />
-      <Navbar />
       <section
         aria-labelledby="hero-title"
         className="relative z-10 mx-auto grid min-h-screen w-full max-w-6xl items-center gap-14 px-6 pb-16 pt-32 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-12"
@@ -35,7 +33,7 @@ export default function Home() {
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/settings/security"
+              href="/courses"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-violet-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:bg-violet-400"
             >
               Start learning
@@ -50,7 +48,7 @@ export default function Home() {
               </svg>
             </Link>
             <Link
-              href="/payments"
+              href="/pricing"
               className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-slate-100 transition hover:border-white/30 hover:bg-white/[0.08]"
             >
               Explore pricing

@@ -50,6 +50,28 @@ const listCourses = respond("Courses retrieved successfully.", (req) => {
     req.query.all === "true",
   );
 });
+const listPublicCourses = respond("Courses retrieved successfully.", (req) =>
+  coursesService.listPublicCourses(
+    typeof req.query.classLevel === "string"
+      ? (req.query.classLevel as ClassLevel)
+      : undefined,
+  ),
+);
+const getPublicCourse = respond("Course retrieved successfully.", async (req) => {
+  const course = await coursesService.getPublicCourse(param(req, "slug"));
+  if (!course) throw new HttpError(httpStatus.NOT_FOUND, "Course not found.");
+  return course;
+});
+const listPublicBatches = respond("Batches retrieved successfully.", (req) =>
+  coursesService.listPublicBatches(
+    typeof req.query.courseId === "string" ? req.query.courseId : undefined,
+  ),
+);
+const getPublicBatch = respond("Batch retrieved successfully.", async (req) => {
+  const batch = await coursesService.getPublicBatch(param(req, "id"));
+  if (!batch) throw new HttpError(httpStatus.NOT_FOUND, "Batch not found.");
+  return batch;
+});
 const createCourse = respond(
   "Course created successfully.",
   (req) => coursesService.createCourse(req.body as CourseCreateInput),
@@ -98,6 +120,10 @@ const deleteBatch = respond("Batch deleted successfully.", (req) =>
 
 export const coursesController = {
   listCourses,
+  listPublicCourses,
+  getPublicCourse,
+  listPublicBatches,
+  getPublicBatch,
   createCourse,
   getCourse,
   updateCourse,

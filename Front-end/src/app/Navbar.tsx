@@ -1,53 +1,105 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import {
+  BookOpen,
+  CalendarDays,
+  CircleHelp,
+  CreditCard,
+  Info,
+  LogIn,
+  UserPlus,
+} from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
 
-const features = [
+const featureLinks = [
   {
-    name: "Revenue",
-    description: "Track revenue by source",
-    icon: "$",
-    color: "bg-emerald-500",
-    surface: "bg-emerald-950/70",
+    href: "/courses",
+    label: "Courses",
+    description: "Explore lessons by class",
+    icon: BookOpen,
+    tone: "bg-emerald-950/80 text-emerald-300",
   },
   {
-    name: "Realtime",
-    description: "Live visitor map and feed",
-    icon: "◉",
-    color: "bg-violet-500",
-    surface: "bg-indigo-950/70",
+    href: "/batches",
+    label: "Batches",
+    description: "See schedules and open seats",
+    icon: CalendarDays,
+    tone: "bg-indigo-950/80 text-violet-300",
   },
   {
-    name: "Performance",
-    description: "Monitor your web vitals",
-    icon: "◴",
-    color: "bg-amber-500",
-    surface: "bg-amber-950/70",
+    href: "/pricing",
+    label: "Admission",
+    description: "Fees and enrollment details",
+    icon: CreditCard,
+    tone: "bg-amber-950/80 text-amber-300",
   },
   {
-    name: "Profiles",
-    description: "Identify returning visitors",
-    icon: "☺",
-    color: "bg-pink-500",
-    surface: "bg-fuchsia-950/50",
+    href: "/contact",
+    label: "Get help",
+    description: "Questions about joining?",
+    icon: CircleHelp,
+    tone: "bg-fuchsia-950/70 text-pink-300",
   },
 ];
+
+const mobileLinks = [
+  ...featureLinks,
+  {
+    href: "/about",
+    label: "About",
+    description: "Learn about Math Lover",
+    icon: Info,
+    tone: "bg-cyan-950/80 text-cyan-300",
+  },
+  {
+    href: "/login",
+    label: "Login",
+    description: "Continue learning",
+    icon: LogIn,
+    tone: "bg-slate-800 text-slate-200",
+  },
+  {
+    href: "/register",
+    label: "Register",
+    description: "Create a student account",
+    icon: UserPlus,
+    tone: "bg-violet-600 text-white",
+  },
+];
+
+function isActivePath(pathname: string, href: string) {
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+}
 
 function BrandMark() {
   return (
     <Link
       href="/"
       aria-label="Math Lover home"
-      className="relative h-9 w-16 shrink-0 overflow-hidden rounded-md"
+      className="relative block h-8 w-14 shrink-0"
     >
       <Image
         src="/logo.png"
         alt="Math Lover"
         fill
         priority
-        sizes="64px"
+        sizes="56px"
         unoptimized
         className="object-contain"
       />
@@ -55,151 +107,200 @@ function BrandMark() {
   );
 }
 
-function FeatureCards({ onSelect }: { onSelect?: () => void }) {
+function FeatureCard({
+  href,
+  label,
+  description,
+  icon: Icon,
+  tone,
+  onSelect,
+  isMenuLink = false,
+  active = false,
+}: (typeof mobileLinks)[number] & {
+  onSelect?: () => void;
+  isMenuLink?: boolean;
+  active?: boolean;
+}) {
+  const className = `group relative flex min-h-24 flex-col items-center justify-center rounded-2xl border border-white/[0.04] px-3 py-3 text-center transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200/30 hover:!bg-cyan-300/10 hover:!text-cyan-100 hover:brightness-110 focus:!bg-cyan-300/10 focus:!text-cyan-100 data-[active=true]:border-cyan-200/30 data-[active=true]:bg-cyan-300/10 data-[active=true]:text-cyan-100 ${isMenuLink ? "md:after:absolute md:after:bottom-1 md:after:left-1/2 md:after:h-0.5 md:after:w-0 md:after:-translate-x-1/2 md:after:rounded-full md:after:bg-cyan-300 md:after:transition-all md:after:duration-200" : ""} ${isMenuLink && active ? "md:after:w-8" : ""} ${tone}`;
+  const content = (
+    <>
+      <span className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
+        <Icon aria-hidden="true" className="h-4 w-4" />
+      </span>
+      <span className="text-sm font-semibold text-white">{label}</span>
+      <span className="mt-0.5 text-[11px] leading-4 text-slate-300">
+        {description}
+      </span>
+    </>
+  );
+
+  if (isMenuLink) {
+    return (
+      <NavigationMenuLink
+        href={href}
+        render={<Link href={href} />}
+        active={active}
+        closeOnClick
+        className={className}
+      >
+        {content}
+      </NavigationMenuLink>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-2 gap-2">
-      {features.map((feature) => (
-        <Link
-          key={feature.name}
-          href="#features"
-          onClick={onSelect}
-          className={`flex min-h-28 flex-col items-center justify-center rounded-2xl px-2 py-4 text-center transition hover:brightness-110 ${feature.surface}`}
-        >
-          <span
-            aria-hidden="true"
-            className={`mb-2 flex h-9 w-9 items-center justify-center rounded-full text-lg font-bold text-white ${feature.color}`}
-          >
-            {feature.icon}
-          </span>
-          <span className="text-sm font-semibold text-white">{feature.name}</span>
-          <span className="mt-0.5 text-xs font-medium text-slate-300">
-            {feature.description}
-          </span>
-        </Link>
-      ))}
-    </div>
+    <Link
+      href={href}
+      onClick={onSelect}
+      aria-current={active ? "page" : undefined}
+      data-active={active ? "true" : undefined}
+      className={className}
+    >
+      {content}
+    </Link>
+  );
+}
+
+function MenuLink({
+  href,
+  children,
+  className,
+  active = false,
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+  active?: boolean;
+}) {
+  return (
+    <NavigationMenuLink
+      href={href}
+      render={<Link href={href} />}
+      active={active}
+      className={`relative rounded-full px-3 py-2 font-semibold text-slate-300 transition-colors hover:bg-cyan-300/10 hover:text-cyan-100 focus:bg-cyan-300/10 focus:text-cyan-100 data-[active=true]:bg-cyan-300/10 data-[active=true]:text-cyan-100 after:absolute after:bottom-1 after:left-1/2 after:h-0.5 after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-cyan-300 after:transition-all after:duration-200 data-[active=true]:after:w-5 ${className ?? ""}`}
+    >
+      {children}
+    </NavigationMenuLink>
   );
 }
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [featuresOpen, setFeaturesOpen] = useState(false);
+  const pathname = usePathname();
+  const isFeatureRoute =
+    isActivePath(pathname, "/courses") || isActivePath(pathname, "/batches");
 
   return (
-    <header className="absolute inset-x-0 top-4 z-20 mx-auto w-[calc(100%-1rem)] max-w-5xl sm:top-6 sm:w-[calc(100%-3rem)]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full border border-cyan-100/35 bg-slate-100/[0.12] shadow-[0_0_24px_rgba(80,190,255,0.28),0_0_60px_rgba(139,92,246,0.2)] backdrop-blur-xl"
-      />
-      <nav
-        aria-label="Main navigation"
-        className="relative z-10 flex min-h-12 items-center justify-between rounded-full bg-[#15151f] px-4 text-sm text-slate-300 shadow-lg shadow-black/20 sm:px-5"
+    <header className="sticky top-0 z-30 mx-auto w-full px-3 pt-3 sm:px-6 sm:pt-4">
+      <Collapsible
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+        className={`relative mx-auto max-w-5xl border border-cyan-100/15 shadow-[0_8px_32px_rgba(0,0,0,0.28),0_0_24px_rgba(80,190,255,0.08)] transition-[border-radius,background-color] duration-300 ${
+          mobileOpen
+            ? "rounded-[28px] bg-[#15151f] backdrop-blur-xl"
+            : "rounded-full border-white/20 bg-[#061b22]/25 backdrop-blur-md"
+        }`}
       >
-        <BrandMark />
+        <div className="flex min-h-12 items-center justify-between gap-3 rounded-full px-4 text-sm text-slate-300 sm:px-5">
+          <BrandMark />
 
-        <div className="hidden items-center gap-6 md:flex">
-          <div className="relative">
-            <button
-              type="button"
-              aria-expanded={featuresOpen}
-              onClick={() => setFeaturesOpen((open) => !open)}
-              className="flex items-center gap-1 font-semibold transition hover:text-white"
-            >
-              Features
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                className={`h-3 w-3 transition-transform ${featuresOpen ? "rotate-180" : ""}`}
-                fill="none"
-              >
-                <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </button>
-            {featuresOpen && (
-              <div className="absolute left-0 top-10 z-30 w-80 rounded-2xl border border-white/10 bg-[#15151f] p-3 shadow-2xl">
-                <FeatureCards onSelect={() => setFeaturesOpen(false)} />
-              </div>
-            )}
-          </div>
-          <Link className="font-semibold transition hover:text-white" href="/payments">
-            Pricing
-          </Link>
-          <Link className="font-semibold transition hover:text-white" href="#blog">
-            Blog
-          </Link>
-          <Link className="font-semibold transition hover:text-white" href="#docs">
-            Docs
-          </Link>
-        </div>
-
-        <div className="hidden items-center gap-4 md:flex">
-          <Link className="font-semibold transition hover:text-white" href="/settings/security">
-            Login
-          </Link>
-          <Link
-            className="rounded-full bg-violet-500 px-4 py-2 font-semibold text-white transition hover:bg-violet-400"
-            href="/settings/security"
+          <NavigationMenu
+            aria-label="Main navigation"
+            className="hidden md:flex"
           >
-            Register
-          </Link>
-        </div>
+            <NavigationMenuList className="gap-1">
+              <NavigationMenuItem>
+                <NavigationMenuTrigger className={`relative h-9 rounded-full bg-transparent px-3 text-slate-300 hover:!bg-cyan-300/10 hover:!text-cyan-200 focus:!bg-cyan-300/10 focus:!text-cyan-200 data-popup-open:!bg-cyan-300/10 data-popup-open:!text-cyan-200 data-open:!bg-cyan-300/10 data-open:!text-cyan-200 after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:-translate-x-1/2 after:rounded-full after:bg-cyan-300 after:transition-all after:duration-200 ${isFeatureRoute ? "after:w-5" : "after:w-0"}`}>
+                  Features
+                </NavigationMenuTrigger>
+                <NavigationMenuContent className="rounded-3xl border border-white/10 bg-[#15151f] p-2 text-white shadow-2xl">
+                  <div className="grid w-[22rem] grid-cols-2 gap-2">
+                    {featureLinks.map((link) => (
+                      <FeatureCard
+                        key={link.href}
+                        {...link}
+                        active={isActivePath(pathname, link.href)}
+                        isMenuLink
+                      />
+                    ))}
+                  </div>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <MenuLink href="/pricing" active={isActivePath(pathname, "/pricing")}>
+                  Pricing
+                </MenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <MenuLink href="/about" active={isActivePath(pathname, "/about")}>
+                  About
+                </MenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <MenuLink href="/contact" active={isActivePath(pathname, "/contact")}>
+                  Contact
+                </MenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <MenuLink href="/login" active={isActivePath(pathname, "/login")}>
+                  Login
+                </MenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <MenuLink
+                  href="/register"
+                  active={isActivePath(pathname, "/register")}
+                  className="bg-violet-500 px-4 text-white hover:bg-violet-400 focus:bg-violet-400 data-[active=true]:bg-violet-400 data-[active=true]:text-white"
+                >
+                  Register
+                </MenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+          </NavigationMenu>
 
-        <div className="flex items-center gap-3 md:hidden">
-          {mobileOpen && (
-            <>
-              <Link className="font-semibold text-slate-300" href="/settings/security">
-                Login
-              </Link>
-              <Link
-                className="rounded-full bg-violet-500 px-3 py-1.5 font-semibold text-white"
-                href="/settings/security"
-              >
-                Register
-              </Link>
-            </>
-          )}
-          <button
-            type="button"
+          <CollapsibleTrigger
             aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((open) => !open)}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 md:hidden"
           >
-            {mobileOpen ? (
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none">
-                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" />
-              </svg>
-            ) : (
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none">
-                <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.7" />
-              </svg>
-            )}
-          </button>
+            <span
+              aria-hidden="true"
+              className={`absolute h-[2px] w-[18px] rounded-full bg-slate-200 transition-transform duration-300 ease-in-out ${mobileOpen ? "translate-y-0 rotate-45" : "-translate-y-[6px]"}`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute h-[2px] w-[18px] rounded-full bg-slate-200 transition-all duration-200 ease-in-out ${mobileOpen ? "scale-x-0 opacity-0" : "opacity-100"}`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute h-[2px] w-[18px] rounded-full bg-slate-200 transition-transform duration-300 ease-in-out ${mobileOpen ? "translate-y-0 -rotate-45" : "translate-y-[6px]"}`}
+            />
+          </CollapsibleTrigger>
         </div>
-      </nav>
 
-      {mobileOpen && (
-        <div className="absolute inset-x-0 top-0 -z-10 min-h-[calc(100dvh-0.5rem)] rounded-[24px] bg-[#15151f] px-2 pb-3 pt-16 shadow-2xl md:hidden">
-          <p className="mb-3 px-3 text-sm font-medium text-slate-400">Features</p>
-          <FeatureCards onSelect={() => setMobileOpen(false)} />
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link
-              href="/payments"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl bg-white/5 px-3 py-3 text-center font-semibold text-slate-200"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="#docs"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl bg-white/5 px-3 py-3 text-center font-semibold text-slate-200"
-            >
-              Docs
-            </Link>
-          </div>
-        </div>
-      )}
+        <CollapsibleContent
+          keepMounted
+          className="overflow-hidden transition-all duration-300 ease-in-out data-[open]:animate-in data-[open]:fade-in-0 data-[open]:slide-in-from-top-2 data-[closed]:animate-out data-[closed]:fade-out-0 data-[closed]:slide-out-to-top-2 md:hidden"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="border-t border-white/10 px-2 pb-3 pt-3 sm:px-3"
+          >
+            <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+              Explore Math Lover
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {mobileLinks.map((link) => (
+                <FeatureCard
+                  key={link.href}
+                  {...link}
+                  active={isActivePath(pathname, link.href)}
+                  onSelect={() => setMobileOpen(false)}
+                />
+              ))}
+            </div>
+          </nav>
+        </CollapsibleContent>
+      </Collapsible>
     </header>
   );
 }

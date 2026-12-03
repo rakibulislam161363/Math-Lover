@@ -46,6 +46,61 @@ export const listCourses = async (
   });
 };
 
+export const listPublicCourses = (classLevel?: CourseClassLevel) =>
+  prisma.course.findMany({
+    where: { isPublished: true, classLevel },
+    include: {
+      batches: {
+        where: {
+          status: "ACTIVE",
+          enrollmentOpen: true,
+          OR: [{ endDate: null }, { endDate: { gte: new Date() } }],
+        },
+      },
+    },
+  });
+
+export const getPublicCourse = (slug: string) =>
+  prisma.course.findFirst({
+    where: { slug, isPublished: true },
+    include: {
+      batches: {
+        where: {
+          status: "ACTIVE",
+          enrollmentOpen: true,
+          OR: [{ endDate: null }, { endDate: { gte: new Date() } }],
+        },
+      },
+    },
+  });
+
+export const listPublicBatches = (courseId?: string) =>
+  prisma.batch.findMany({
+    where: {
+      courseId,
+      status: "ACTIVE",
+      enrollmentOpen: true,
+      OR: [{ endDate: null }, { endDate: { gte: new Date() } }],
+      course: { is: { isPublished: true } },
+    },
+    include: { course: true },
+  });
+
+export const getPublicBatch = (id: string) =>
+  prisma.batch.findFirst({
+    where: {
+      id,
+      status: "ACTIVE",
+      enrollmentOpen: true,
+      OR: [{ endDate: null }, { endDate: { gte: new Date() } }],
+      course: { is: { isPublished: true } },
+    },
+    include: {
+      course: true,
+      schedules: { where: { isActive: true } },
+    },
+  });
+
 export const createCourse = (data: CourseCreateInput) =>
   prisma.course.create({ data });
 

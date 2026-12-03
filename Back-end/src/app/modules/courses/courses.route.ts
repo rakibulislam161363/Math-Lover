@@ -19,6 +19,27 @@ const router = Router();
 const adminOnly = auth(UserRole.ADMIN);
 
 router.get(
+  "/public/courses",
+  validateRequest(listCoursesQuerySchema, "query"),
+  coursesController.listPublicCourses,
+);
+router.get(
+  "/public/courses/:slug",
+  validateRequest(courseSlugParamsSchema, "params"),
+  coursesController.getPublicCourse,
+);
+router.get(
+  "/public/batches",
+  validateRequest(listBatchesQuerySchema, "query"),
+  coursesController.listPublicBatches,
+);
+router.get(
+  "/public/batches/:id",
+  validateRequest(batchIdParamsSchema, "params"),
+  coursesController.getPublicBatch,
+);
+
+router.get(
   "/courses",
   auth(),
   validateRequest(listCoursesQuerySchema, "query"),

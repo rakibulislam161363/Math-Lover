@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
+import { cn } from "@/src/lib/utils";
+import Providers from "@/src/providers";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -16,8 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Math Lover | Account Settings",
-  description: "Manage your Math Lover sign-in methods.",
+  title: "Math Lover | Learn Math with Confidence",
+  description:
+    "Browse math courses and batches, compare admission fees, and learn with clear lessons and focused practice.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#02090e]">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
