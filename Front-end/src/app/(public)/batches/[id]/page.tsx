@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BatchDetails } from "@/src/components/public/catalog-pages";
+import { BatchDetails } from "@/components/public/catalog-pages";
 
 export default function BatchDetailsPage({
   params,

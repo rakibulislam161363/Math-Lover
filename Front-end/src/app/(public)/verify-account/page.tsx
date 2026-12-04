@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import VerifyAccountForm from "@/src/components/form/verify-account-form";
+import VerifyAccountForm from "@/components/form/verify-account-form";
 
 export default function VerifyAccountPage({
   searchParams,

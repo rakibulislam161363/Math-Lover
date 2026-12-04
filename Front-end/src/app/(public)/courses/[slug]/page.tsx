@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CourseDetails } from "@/src/components/public/catalog-pages";
+import { CourseDetails } from "@/components/public/catalog-pages";
 
 export default function CourseDetailsPage({
   params,

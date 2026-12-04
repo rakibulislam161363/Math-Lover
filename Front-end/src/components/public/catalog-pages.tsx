@@ -9,7 +9,7 @@ import {
   getPublicCourses,
   type PublicBatch,
   type PublicCourse,
-} from "@/src/lib/public-catalog";
+} from "@/lib/public-catalog";
 
 function PageMessage({
   message,
