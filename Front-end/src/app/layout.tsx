@@ -17,15 +17,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Math Lover | Learn Math with Confidence",
+  title: "Math Lover | Learn Math with Confidence · আত্মবিশ্বাসের সঙ্গে গণিত শিখুন",
   description:
-    "Browse math courses and batches, compare admission fees, and learn with clear lessons and focused practice.",
+    "Browse math courses and batches, compare admission fees, and learn with clear lessons and focused practice. গণিতের কোর্স ও ব্যাচ দেখুন, ভর্তি ফি তুলনা করুন এবং সহজ পাঠে শিখুন।",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="bn"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
       <body className="min-h-full flex flex-col bg-[#02090e]">

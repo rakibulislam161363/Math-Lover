@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import apiClient from "@/lib/apiClient";
+import { useLanguage } from "@/providers/language.provider";
 
 export default function RegisterForm() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +44,7 @@ export default function RegisterForm() {
     <>
       <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
         <label className="block text-sm font-medium">
-          Full name
+          {t("Full name")}
           <input
             name="fullName"
             autoComplete="name"
@@ -53,7 +55,7 @@ export default function RegisterForm() {
           />
         </label>
         <label className="block text-sm font-medium">
-          Email
+          {t("Email address")}
           <input
             type="email"
             name="email"
@@ -63,7 +65,7 @@ export default function RegisterForm() {
           />
         </label>
         <label className="block text-sm font-medium">
-          Phone <span className="text-slate-400">(optional)</span>
+          {t("Phone")} <span className="text-slate-400">{t("(optional)")}</span>
           <input
             type="tel"
             name="phone"
@@ -73,7 +75,7 @@ export default function RegisterForm() {
           />
         </label>
         <label className="block text-sm font-medium">
-          Password
+          {t("Password")}
           <input
             type="password"
             name="password"
@@ -85,7 +87,7 @@ export default function RegisterForm() {
         </label>
         {errorMessage && (
           <p role="alert" className="text-sm text-rose-300">
-            {errorMessage}
+            {t(errorMessage)}
           </p>
         )}
         <button
@@ -93,13 +95,13 @@ export default function RegisterForm() {
           disabled={isSubmitting}
           className="w-full rounded-xl bg-violet-500 px-4 py-3 font-semibold hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? "Creating account..." : "Create account"}
+          {isSubmitting ? t("Creating account...") : t("Create an account")}
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-slate-400">
-        Already have an account?{" "}
+        {t("Already have an account?")}{" "}
         <Link href="/login" className="text-cyan-200">
-          Login
+          {t("Login")}
         </Link>
       </p>
     </>

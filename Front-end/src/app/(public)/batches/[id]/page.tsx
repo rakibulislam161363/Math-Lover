@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BatchDetails } from "@/components/public/catalog-pages";
+import LocalizedLoading from "@/components/ui/localized-loading";
 
 export default function BatchDetailsPage({
   params,
@@ -7,7 +8,7 @@ export default function BatchDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="min-h-screen px-6 py-14 text-slate-300">Loading batch...</main>}>
+    <Suspense fallback={<LocalizedLoading message="Loading batch details..." />}>
       <ResolvedBatchDetails params={params} />
     </Suspense>
   );

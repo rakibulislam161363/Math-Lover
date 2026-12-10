@@ -10,6 +10,12 @@ import {
   type PublicBatch,
   type PublicCourse,
 } from "@/lib/public-catalog";
+import { formatClassLevel } from "@/lib/i18n";
+import { useLanguage } from "@/providers/language.provider";
+
+function formatNumber(value: number, language: "bn" | "en") {
+  return value.toLocaleString(language === "bn" ? "bn-BD" : "en-BD");
+}
 
 function PageMessage({
   message,
@@ -18,6 +24,8 @@ function PageMessage({
   message: string;
   isError?: boolean;
 }) {
+  const { t } = useLanguage();
+
   return (
     <p
       role={isError ? "alert" : "status"}
@@ -27,7 +35,7 @@ function PageMessage({
           : "border-white/10 bg-white/[0.04] text-slate-300"
       }`}
     >
-      {message}
+      {t(message)}
     </p>
   );
 }
@@ -41,20 +49,23 @@ function PageTitle({
   title: string;
   description: string;
 }) {
+  const { t } = useLanguage();
+
   return (
     <div className="mb-9">
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-200">
-        {eyebrow}
+        {t(eyebrow)}
       </p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-        {title}
+        {t(title)}
       </h1>
-      <p className="mt-4 max-w-2xl leading-7 text-slate-300">{description}</p>
+      <p className="mt-4 max-w-2xl leading-7 text-slate-300">{t(description)}</p>
     </div>
   );
 }
 
 function CourseCard({ course }: { course: PublicCourse }) {
+  const { language, t } = useLanguage();
   const lowestPrice = course.batches?.length
     ? Math.min(...course.batches.map((batch) => Number(batch.monthlyFee)))
     : null;
@@ -62,23 +73,23 @@ function CourseCard({ course }: { course: PublicCourse }) {
   return (
     <article className="rounded-3xl border border-white/10 bg-[#07151c] p-6 transition hover:border-cyan-200/30">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">
-        {course.classLevel.replace("_", " ")}
+        {formatClassLevel(course.classLevel, language)}
       </p>
       <h2 className="mt-3 text-xl font-semibold text-white">{course.title}</h2>
       <p className="mt-3 min-h-12 text-sm leading-6 text-slate-400">
-        {course.description || "Explore lessons and available batches for this course."}
+        {course.description || t("Explore lessons and available batches for this course.")}
       </p>
       <div className="mt-5 flex items-center justify-between gap-3">
         <span className="text-sm text-slate-300">
           {lowestPrice === null
-            ? "No open batches"
-            : `From ৳${lowestPrice.toLocaleString("en-BD")} / month`}
+            ? t("No open batches")
+            : t("From ৳{price} / month").replace("{price}", formatNumber(lowestPrice, language))}
         </span>
         <Link
           href={`/courses/${encodeURIComponent(course.slug)}`}
           className="rounded-full bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-400"
         >
-          View course
+          {t("View course")}
         </Link>
       </div>
     </article>
@@ -86,30 +97,35 @@ function CourseCard({ course }: { course: PublicCourse }) {
 }
 
 function BatchCard({ batch }: { batch: PublicBatch }) {
+  const { language, t } = useLanguage();
+
   return (
     <article className="rounded-3xl border border-white/10 bg-[#07151c] p-6">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">
-        {batch.course?.classLevel.replace("_", " ") || "Math course"}
+        {batch.course?.classLevel
+          ? formatClassLevel(batch.course.classLevel, language)
+          : t("Math course")}
       </p>
       <h2 className="mt-3 text-xl font-semibold text-white">{batch.title}</h2>
       {batch.course && (
         <p className="mt-1 text-sm text-slate-400">{batch.course.title}</p>
       )}
       <p className="mt-5 text-lg font-bold text-white">
-        ৳{Number(batch.monthlyFee).toLocaleString("en-BD")}
-        <span className="text-sm font-normal text-slate-400"> / month</span>
+        ৳{formatNumber(Number(batch.monthlyFee), language)}
+        <span className="text-sm font-normal text-slate-400"> {t("/ month")}</span>
       </p>
       <Link
         href={`/batches/${encodeURIComponent(batch.id)}`}
         className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
       >
-        Batch details
+        {t("Batch details")}
       </Link>
     </article>
   );
 }
 
 export function CoursesCatalog() {
+  const { language, t } = useLanguage();
   const [courses, setCourses] = useState<PublicCourse[]>([]);
   const [classLevel, setClassLevel] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -143,7 +159,7 @@ export function CoursesCatalog() {
         description="Find a math course for your class and explore the batches currently accepting students."
       />
       <label className="mb-6 inline-flex items-center gap-3 text-sm text-slate-300">
-        Class
+        {t("Class")}
         <select
           value={classLevel}
           onChange={(event) => {
@@ -153,10 +169,10 @@ export function CoursesCatalog() {
           }}
           className="rounded-xl border border-white/10 bg-[#07151c] px-4 py-2 text-white"
         >
-          <option value="">All classes</option>
+          <option value="">{t("All classes")}</option>
           {[6, 7, 8, 9, 10].map((level) => (
             <option key={level} value={`CLASS_${level}`}>
-              Class {level}
+              {formatClassLevel(`CLASS_${level}`, language)}
             </option>
           ))}
         </select>
@@ -176,6 +192,7 @@ export function CoursesCatalog() {
 }
 
 export function CourseDetails({ slug }: { slug: string }) {
+  const { language, t } = useLanguage();
   const [course, setCourse] = useState<PublicCourse | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
@@ -207,11 +224,11 @@ export function CourseDetails({ slug }: { slug: string }) {
       {status === "ready" && course && (
         <>
           <PageTitle
-            eyebrow={course.classLevel.replace("_", " ")}
+            eyebrow={formatClassLevel(course.classLevel, language)}
             title={course.title}
-            description={course.description || "Explore course information and currently open batches."}
+            description={course.description || t("Explore course information and currently open batches.")}
           />
-          <h2 className="mb-5 text-2xl font-semibold text-white">Available batches</h2>
+          <h2 className="mb-5 text-2xl font-semibold text-white">{t("Available batches")}</h2>
           {course.batches?.length ? (
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {course.batches.map((batch) => <BatchCard key={batch.id} batch={batch} />)}
@@ -272,6 +289,7 @@ export function BatchesCatalog() {
 }
 
 export function BatchDetails({ id }: { id: string }) {
+  const { language, t } = useLanguage();
   const [batch, setBatch] = useState<PublicBatch | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
@@ -303,7 +321,7 @@ export function BatchDetails({ id }: { id: string }) {
       {status === "ready" && batch && (
         <article className="rounded-3xl border border-white/10 bg-[#07151c] p-7 sm:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200">
-            {batch.course?.classLevel.replace("_", " ")}
+            {batch.course?.classLevel && formatClassLevel(batch.course.classLevel, language)}
           </p>
           <h1 className="mt-3 text-4xl font-bold text-white">{batch.title}</h1>
           {batch.course && (
@@ -315,32 +333,32 @@ export function BatchDetails({ id }: { id: string }) {
             </Link>
           )}
           <p className="mt-7 text-3xl font-bold text-white">
-            ৳{Number(batch.monthlyFee).toLocaleString("en-BD")}
-            <span className="text-base font-normal text-slate-400"> / month</span>
+            ৳{formatNumber(Number(batch.monthlyFee), language)}
+            <span className="text-base font-normal text-slate-400"> {t("/ month")}</span>
           </p>
           <dl className="mt-7 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-2">
             <div>
-              <dt className="text-sm text-slate-400">Starts</dt>
+              <dt className="text-sm text-slate-400">{t("Starts")}</dt>
               <dd className="mt-1 font-medium text-white">
                 {batch.startDate
-                  ? new Date(batch.startDate).toLocaleDateString("en-BD")
-                  : "Contact us for the next start date"}
+                  ? new Date(batch.startDate).toLocaleDateString(language === "bn" ? "bn-BD" : "en-BD")
+                  : t("Contact us for the next start date")}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-slate-400">Available seats</dt>
+              <dt className="text-sm text-slate-400">{t("Available seats")}</dt>
               <dd className="mt-1 font-medium text-white">
-                {batch.capacity ?? "Open enrollment"}
+                {batch.capacity ?? t("Open enrollment")}
               </dd>
             </div>
           </dl>
           {batch.schedules && batch.schedules.length > 0 && (
             <section className="mt-8">
-              <h2 className="text-lg font-semibold text-white">Class schedule</h2>
+              <h2 className="text-lg font-semibold text-white">{t("Class schedule")}</h2>
               <ul className="mt-3 space-y-2 text-sm text-slate-300">
                 {batch.schedules.map((schedule) => (
                   <li key={schedule.id}>
-                    {schedule.dayOfWeek}: {schedule.startTime}–{schedule.endTime} ({schedule.timezone})
+                    {t(schedule.dayOfWeek.charAt(0) + schedule.dayOfWeek.slice(1).toLowerCase())}: {schedule.startTime}–{schedule.endTime} ({schedule.timezone})
                   </li>
                 ))}
               </ul>
@@ -350,7 +368,7 @@ export function BatchDetails({ id }: { id: string }) {
             href={`/register?batchId=${encodeURIComponent(batch.id)}`}
             className="mt-8 inline-flex rounded-full bg-violet-500 px-6 py-3 font-semibold text-white hover:bg-violet-400"
           >
-            Register for this batch
+            {t("Register for this batch")}
           </Link>
         </article>
       )}
@@ -359,6 +377,7 @@ export function BatchDetails({ id }: { id: string }) {
 }
 
 export function PricingInformation() {
+  const { t } = useLanguage();
   const [batches, setBatches] = useState<PublicBatch[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
@@ -397,8 +416,8 @@ export function PricingInformation() {
           ["3", "Complete admission and payment"],
         ].map(([step, description]) => (
           <div key={step} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-            <span className="text-sm font-bold text-cyan-200">STEP {step}</span>
-            <p className="mt-2 text-sm text-slate-300">{description}</p>
+            <span className="text-sm font-bold text-cyan-200">{t("STEP {step}").replace("{step}", step)}</span>
+            <p className="mt-2 text-sm text-slate-300">{t(description)}</p>
           </div>
         ))}
       </section>

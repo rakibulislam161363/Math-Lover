@@ -13,6 +13,8 @@ import {
   LogIn,
   UserPlus,
 } from "lucide-react";
+import LanguageToggle from "@/components/ui/language-toggle";
+import { useLanguage } from "@/providers/language.provider";
 import {
   Collapsible,
   CollapsibleContent,
@@ -87,11 +89,11 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 }
 
-function BrandMark() {
+function BrandMark({ label }: { label: string }) {
   return (
     <Link
       href="/"
-      aria-label="Math Lover home"
+      aria-label={label}
       className="relative block h-8 w-14 shrink-0"
     >
       <Image
@@ -185,10 +187,21 @@ function MenuLink({
 }
 
 export default function Navbar() {
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const isFeatureRoute =
     isActivePath(pathname, "/courses") || isActivePath(pathname, "/batches");
+  const localizedFeatureLinks = featureLinks.map((link) => ({
+    ...link,
+    label: t(link.label),
+    description: t(link.description),
+  }));
+  const localizedMobileLinks = mobileLinks.map((link) => ({
+    ...link,
+    label: t(link.label),
+    description: t(link.description),
+  }));
 
   return (
     <header className="sticky top-0 z-30 mx-auto w-full px-3 pt-3 sm:px-6 sm:pt-4">
@@ -202,20 +215,20 @@ export default function Navbar() {
         }`}
       >
         <div className="flex min-h-12 items-center justify-between gap-3 rounded-full px-4 text-sm text-slate-300 sm:px-5">
-          <BrandMark />
+          <BrandMark label={t("Math Lover home")} />
 
           <NavigationMenu
-            aria-label="Main navigation"
+            aria-label={t("Main navigation")}
             className="hidden md:flex"
           >
             <NavigationMenuList className="gap-1">
               <NavigationMenuItem>
                 <NavigationMenuTrigger className={`relative h-9 rounded-full bg-transparent px-3 text-slate-300 hover:!bg-cyan-300/10 hover:!text-cyan-200 focus:!bg-cyan-300/10 focus:!text-cyan-200 data-popup-open:!bg-cyan-300/10 data-popup-open:!text-cyan-200 data-open:!bg-cyan-300/10 data-open:!text-cyan-200 after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:-translate-x-1/2 after:rounded-full after:bg-cyan-300 after:transition-all after:duration-200 ${isFeatureRoute ? "after:w-5" : "after:w-0"}`}>
-                  Features
+                  {t("Features")}
                 </NavigationMenuTrigger>
                 <NavigationMenuContent className="rounded-3xl border border-white/10 bg-[#15151f] p-2 text-white shadow-2xl">
                   <div className="grid w-[22rem] grid-cols-2 gap-2">
-                    {featureLinks.map((link) => (
+                    {localizedFeatureLinks.map((link) => (
                       <FeatureCard
                         key={link.href}
                         {...link}
@@ -228,22 +241,22 @@ export default function Navbar() {
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <MenuLink href="/pricing" active={isActivePath(pathname, "/pricing")}>
-                  Pricing
+                  {t("Pricing")}
                 </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <MenuLink href="/about" active={isActivePath(pathname, "/about")}>
-                  About
+                  {t("About")}
                 </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <MenuLink href="/contact" active={isActivePath(pathname, "/contact")}>
-                  Contact
+                  {t("Contact")}
                 </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <MenuLink href="/login" active={isActivePath(pathname, "/login")}>
-                  Login
+                  {t("Login")}
                 </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
@@ -252,14 +265,16 @@ export default function Navbar() {
                   active={isActivePath(pathname, "/register")}
                   className="bg-violet-500 px-4 text-white hover:bg-violet-400 focus:bg-violet-400 data-[active=true]:bg-violet-400 data-[active=true]:text-white"
                 >
-                  Register
+                  {t("Register")}
                 </MenuLink>
               </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
 
+          <LanguageToggle />
+
           <CollapsibleTrigger
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-label={t(mobileOpen ? "Close navigation" : "Open navigation")}
             className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 md:hidden"
           >
             <span
@@ -282,14 +297,14 @@ export default function Navbar() {
           className="overflow-hidden transition-all duration-300 ease-in-out data-[open]:animate-in data-[open]:fade-in-0 data-[open]:slide-in-from-top-2 data-[closed]:animate-out data-[closed]:fade-out-0 data-[closed]:slide-out-to-top-2 md:hidden"
         >
           <nav
-            aria-label="Mobile navigation"
+            aria-label={t("Mobile navigation")}
             className="border-t border-white/10 px-2 pb-3 pt-3 sm:px-3"
           >
             <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Explore Math Lover
+              {t("Explore Math Lover")}
             </p>
             <div className="grid grid-cols-2 gap-2">
-              {mobileLinks.map((link) => (
+              {localizedMobileLinks.map((link) => (
                 <FeatureCard
                   key={link.href}
                   {...link}

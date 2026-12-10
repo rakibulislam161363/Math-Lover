@@ -1,10 +1,15 @@
+"use client";
+
 import { Suspense } from "react";
 import Link from "next/link";
 import Navbar from "../Navbar";
+import { useLanguage } from "@/providers/language.provider";
 
 export default function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const { t } = useLanguage();
+
   return (
     <>
       <Suspense
@@ -19,12 +24,12 @@ export default function PublicLayout({
       {children}
       <footer className="border-t border-white/10 bg-[#07151c] px-6 py-8 text-sm text-slate-400">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p>Math Lover · Learn math one step at a time.</p>
-          <nav aria-label="Footer navigation" className="flex flex-wrap gap-5">
-            <Link href="/courses" className="hover:text-white">Courses</Link>
-            <Link href="/pricing" className="hover:text-white">Pricing</Link>
-            <Link href="/about" className="hover:text-white">About</Link>
-            <Link href="/contact" className="hover:text-white">Contact</Link>
+          <p>{t("Math Lover · Learn math one step at a time.")}</p>
+          <nav aria-label={t("Footer navigation")} className="flex flex-wrap gap-5">
+            <Link href="/courses" className="hover:text-white">{t("Courses")}</Link>
+            <Link href="/pricing" className="hover:text-white">{t("Pricing")}</Link>
+            <Link href="/about" className="hover:text-white">{t("About")}</Link>
+            <Link href="/contact" className="hover:text-white">{t("Contact")}</Link>
           </nav>
         </div>
       </footer>

@@ -6,7 +6,7 @@ import {
 } from "@/types";
 
 export function userLogin(payload: LoginPayload) {
-  return apiClient("/auth/login", { method: "POST", body: payload });
+  return apiClient("/api/auth/login", { method: "POST", body: payload });
 }
 
 export function verifyAccount(payload: VerifyAccountPayload) {

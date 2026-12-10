@@ -123,6 +123,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans), "Noto Sans Bengali", "Nirmala UI", sans-serif;
   }
   html {
     @apply font-sans;

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import apiClient from "@/lib/apiClient";
+import { useLanguage } from "@/providers/language.provider";
 
 export default function VerifyAccountForm({
   initialEmail,
 }: {
   initialEmail: string;
 }) {
+  const { t } = useLanguage();
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
@@ -42,13 +44,13 @@ export default function VerifyAccountForm({
     return (
       <div className="mt-8 text-center">
         <p role="status" className="text-sm text-emerald-300">
-          Account verified. You can now log in.
+          {t("Account verified. You can now log in.")}
         </p>
         <Link
           href="/login"
           className="mt-5 inline-flex rounded-xl bg-violet-500 px-5 py-3 font-semibold text-white hover:bg-violet-400"
         >
-          Continue to login
+          {t("Continue to login")}
         </Link>
       </div>
     );
@@ -57,7 +59,7 @@ export default function VerifyAccountForm({
   return (
     <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
       <label className="block text-left text-sm font-medium">
-        Email
+        {t("Email address")}
         <input
           type="email"
           name="email"
@@ -68,7 +70,7 @@ export default function VerifyAccountForm({
         />
       </label>
       <label className="block text-left text-sm font-medium">
-        Verification code
+        {t("Verification code")}
         <input
           name="otp"
           inputMode="numeric"
@@ -77,13 +79,13 @@ export default function VerifyAccountForm({
           minLength={6}
           maxLength={6}
           required
-          placeholder="6-digit code"
+          placeholder={t("6-digit code")}
           className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-lg tracking-[0.35em] outline-none focus:border-cyan-300"
         />
       </label>
       {errorMessage && (
         <p role="alert" className="text-left text-sm text-rose-300">
-          {errorMessage}
+          {t(errorMessage)}
         </p>
       )}
       <button
@@ -91,7 +93,7 @@ export default function VerifyAccountForm({
         disabled={isSubmitting}
         className="w-full rounded-xl bg-violet-500 px-4 py-3 font-semibold hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isSubmitting ? "Verifying..." : "Verify account"}
+        {isSubmitting ? t("Verifying...") : t("Verify account")}
       </button>
     </form>
   );
