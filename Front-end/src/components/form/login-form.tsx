@@ -6,6 +6,7 @@ import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useLogin } from "@/hooks";
 import { useLanguage } from "@/providers/language.provider";
+import { toast } from "@/components/ui/toast";
 
 function getLoginErrorMessage(error: unknown): string {
   if (typeof error === "object" && error !== null) {
@@ -54,9 +55,20 @@ export default function LoginForm() {
         email: String(formData.get("email")),
         password: String(formData.get("password")),
       });
+      toast.add({
+        title: t("Logged in Successfully"),
+        description: t("Welcome back"),
+        type: "success",
+      });
       router.push("/dashboard");
     } catch (error) {
-      setErrorMessage(getLoginErrorMessage(error));
+      const message = getLoginErrorMessage(error);
+      setErrorMessage(message);
+      toast.add({
+        title: t("Login Failed"),
+        description: t(message),
+        type: "error",
+      });
     }
   }
 
