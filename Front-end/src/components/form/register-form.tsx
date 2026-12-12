@@ -3,40 +3,36 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import apiClient from "@/lib/apiClient";
+import { useRegistration } from "@/hooks";
+import GoogleLoginComponent from "@/modules/google-login/GoogleLogin";
 import { useLanguage } from "@/providers/language.provider";
 
 export default function RegisterForm() {
   const { t } = useLanguage();
   const router = useRouter();
+  const { mutateAsync: register, isPending } = useRegistration();
   const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
-    setIsSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email"));
+    const phone = String(formData.get("phone") ?? "");
 
     try {
-      await apiClient("/api/auth/register", {
-        method: "POST",
-        body: {
-          fullName: formData.get("fullName"),
-          email,
-          password: formData.get("password"),
-          phone: formData.get("phone") || undefined,
-        },
+      await register({
+        fullName: String(formData.get("fullName")),
+        email,
+        password: String(formData.get("password")),
+        phone: phone || undefined,
       });
       router.push(`/verify-account?email=${encodeURIComponent(email)}`);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to register. Please try again.",
       );
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
@@ -92,12 +88,20 @@ export default function RegisterForm() {
         )}
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isPending}
           className="w-full rounded-xl bg-violet-500 px-4 py-3 font-semibold hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? t("Creating account...") : t("Create an account")}
+          {isPending ? t("Creating account...") : t("Create an account")}
         </button>
       </form>
+      <div className="my-6 flex items-center gap-3 text-xs text-slate-500">
+        <span className="h-px flex-1 bg-white/10" />
+        <span>{t("Or register with")}</span>
+        <span className="h-px flex-1 bg-white/10" />
+      </div>
+      <div className="flex justify-center">
+        <GoogleLoginComponent />
+      </div>
       <p className="mt-6 text-center text-sm text-slate-400">
         {t("Already have an account?")}{" "}
         <Link href="/login" className="text-cyan-200">

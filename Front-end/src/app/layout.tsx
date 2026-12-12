@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   title: "Math Lover | Learn Math with Confidence · আত্মবিশ্বাসের সঙ্গে গণিত শিখুন",
   description:
     "Browse math courses and batches, compare admission fees, and learn with clear lessons and focused practice. গণিতের কোর্স ও ব্যাচ দেখুন, ভর্তি ফি তুলনা করুন এবং সহজ পাঠে শিখুন।",
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

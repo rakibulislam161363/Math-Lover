@@ -94,14 +94,14 @@ function BrandMark({ label }: { label: string }) {
     <Link
       href="/"
       aria-label={label}
-      className="relative block h-8 w-14 shrink-0"
+      className="relative block h-[31px] w-[124px] shrink-0 sm:h-9 sm:w-[144px]"
     >
       <Image
-        src="/logo.png"
+        src="/math-lover-logo.png"
         alt="Math Lover"
         fill
         priority
-        sizes="56px"
+        sizes="(max-width: 640px) 124px, 144px"
         unoptimized
         className="object-contain"
       />

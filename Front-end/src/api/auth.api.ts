@@ -26,5 +26,5 @@ export function getMe() {
 }
 
 export function googleOAuth(payload: { idToken: string }) {
-  return apiClient("/auth/google", { method: "POST", body: payload });
+  return apiClient("/api/auth/google-login", { method: "POST", body: payload });
 }

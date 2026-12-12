@@ -5,6 +5,26 @@ import { useGoogleOAuth } from "@/hooks";
 import { GoogleLogin } from "@react-oauth/google";
 import { useRouter } from "next/navigation";
 
+function getGoogleOAuthErrorMessage(error: unknown): string {
+  if (typeof error === "object" && error !== null && "data" in error) {
+    const responseData = error.data;
+    if (
+      typeof responseData === "object" &&
+      responseData !== null &&
+      "message" in responseData &&
+      typeof responseData.message === "string"
+    ) {
+      return responseData.message;
+    }
+  }
+
+  if (error instanceof Error && !error.message.startsWith("[POST]")) {
+    return error.message;
+  }
+
+  return "Something went wrong. Please try again";
+}
+
 export default function GoogleLoginComponent() {
   const router = useRouter();
   const { mutate: googleLogin } = useGoogleOAuth();
@@ -35,8 +55,7 @@ export default function GoogleLoginComponent() {
         onError: (err) => {
           toast.add({
             title: "Google OAuth Failed",
-            description:
-              err.message || "Something went wrong. Please try again",
+            description: getGoogleOAuthErrorMessage(err),
             type: "error",
           });
         },
