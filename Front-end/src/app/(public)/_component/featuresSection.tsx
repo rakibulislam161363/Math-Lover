@@ -37,23 +37,24 @@ export default function FeaturesSection() {
   return (
     <section
       aria-label={t("Learning features")}
-      className="relative z-20 mx-auto mt-0 w-full max-w-[1180px] px-5 pb-12 sm:px-8 lg:px-10"
+      className="relative z-20 mx-auto mt-[20px] w-full max-w-[1180px] px-5 pb-12 sm:px-8 lg:px-10"
     >
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {features.map(({ title, description, icon: Icon }) => (
+      <div className="features-grid">
+        {features.map(({ title, description, icon: Icon }, index) => (
           <div
             key={title}
-            className="flex min-h-[76px] flex-col items-center justify-center rounded-xl border border-[#173761] bg-[#06101f]/95 px-2 py-2 text-center shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur lg:min-h-[60px] lg:px-3"
+            className="feature-card-enter flex min-h-[86px] flex-col items-center justify-center rounded-xl border border-[#173761] bg-[#06101f]/95 px-3 py-3 text-center shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur md:min-h-[80px]"
+            style={{ animationDelay: `${index * 100}ms` }}
           >
             <Icon
               aria-hidden="true"
-              className="mb-1 h-4 w-4 shrink-0 lg:h-[18px] lg:w-[18px]"
+              className="mb-2 h-6 w-6 shrink-0 md:h-7 md:w-7"
               style={{ color: "#3785f7" }}
             />
-            <h2 className="text-[9px] font-semibold text-slate-100 lg:text-[10px]">
+            <h2 className="text-[11px] font-semibold text-slate-100 md:text-[12px]">
               {t(title)}
             </h2>
-            <p className="mt-0.5 max-w-[190px] text-[7px] leading-[9px] text-slate-300 lg:text-[8px]">
+            <p className="mt-1 max-w-[190px] text-[9px] leading-[12px] text-slate-300 md:text-[10px]">
               {t(description)}
             </p>
           </div>

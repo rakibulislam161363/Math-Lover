@@ -26,15 +26,15 @@ export default function HeroSection() {
   const { t } = useLanguage();
 
   return (
-    <main className="relative isolate overflow-hidden bg-[#07101f] lg:min-h-[calc(100vh-80px)]">
+    <main className="relative isolate overflow-hidden bg-[#07101f]">
       <CircuitBackground />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_42%,rgba(35,109,188,0.18),transparent_28%),linear-gradient(90deg,rgba(7,16,31,0.96)_0%,rgba(7,16,31,0.72)_48%,rgba(7,16,31,0.12)_100%)]" />
 
       <section
         aria-labelledby="hero-title"
-        className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-1 px-5 pb-4 pt-4 sm:px-8 lg:min-h-[calc(100vh-80px)] lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pb-10 lg:pt-10"
+        className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-1 px-5 pb-4 pt-4 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:px-10 lg:pb-0 lg:pt-0"
       >
-        <div className="relative z-20 max-w-[560px] py-3 sm:py-6 lg:py-0">
+        <div className="hero-content-enter relative z-20 max-w-[560px] py-3 sm:py-6 lg:py-0">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full text-xs font-bold text-amber-300">
             <span className="text-base" aria-hidden="true">★</span>
             <span>Learn • Practice • Excel</span>
@@ -73,7 +73,7 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="relative flex items-center lg:-mr-10 lg:mt-0 lg:-translate-y-10">
+        <div className="hero-illustration-enter relative flex items-center lg:-mr-10 lg:mt-0">
           <HeroIllustration />
         </div>
       </section>

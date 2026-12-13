@@ -129,3 +129,111 @@
     @apply font-sans;
   }
 }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.course-section-layout,
+.course-grade-grid {
+  display: grid;
+}
+
+.course-section-layout {
+  gap: 1rem;
+}
+
+.course-grade-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+@media (max-width: 500px) {
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) {
+  .course-grade-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .course-section-layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.4fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .course-grade-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@keyframes hero-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-illustration-enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes feature-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-content-enter {
+  animation: hero-content-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-illustration-enter {
+  animation: hero-illustration-enter 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.feature-card-enter {
+  transition: translate 180ms ease, border-color 180ms ease;
+  animation: feature-card-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.feature-card-enter:hover {
+  translate: 0 -3px;
+  border-color: #3785f7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content-enter,
+  .hero-illustration-enter,
+  .feature-card-enter {
+    animation: none;
+    transition: none;
+  }
+
+  .feature-card-enter:hover {
+    translate: none;
+  }
+}

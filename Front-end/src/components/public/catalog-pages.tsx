@@ -124,10 +124,14 @@ function BatchCard({ batch }: { batch: PublicBatch }) {
   );
 }
 
-export function CoursesCatalog() {
+export function CoursesCatalog({
+  initialClassLevel = "",
+}: {
+  initialClassLevel?: string;
+}) {
   const { language, t } = useLanguage();
   const [courses, setCourses] = useState<PublicCourse[]>([]);
-  const [classLevel, setClassLevel] = useState("");
+  const [classLevel, setClassLevel] = useState(initialClassLevel);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
