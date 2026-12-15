@@ -63,12 +63,16 @@ const socialLinks = [
   },
 ];
 
-export default function FooterSection() {
+export default function FooterSection({
+  compactSpacing = false,
+}: {
+  compactSpacing?: boolean;
+}) {
   const { t } = useLanguage();
 
   return (
     <footer
-      className="scroll-reveal relative mt-14 overflow-hidden border-t border-[#18324a] bg-[#030913] text-slate-300"
+      className={`scroll-reveal relative ${compactSpacing ? "mt-6" : "mt-14"} overflow-hidden border-t border-[#18324a] bg-[#030913] text-slate-300`}
       data-scroll-reveal
     >
       <div

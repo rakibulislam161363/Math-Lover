@@ -1,29 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import aboutImage from "@/assets/about/about-right.png";
 import CircuitBackground from "../../../CircuitBackground";
 import { useLanguage } from "@/providers/language.provider";
 import ScrollReveal from "../ScrollReveal";
-
-const aboutFeatures = [
-  {
-    title: "Clear lessons",
-    description:
-      "Learn concepts with explanations designed to make each step understandable.",
-  },
-  {
-    title: "Guided practice",
-    description:
-      "Build confidence by working through problems and strengthening core skills.",
-  },
-  {
-    title: "Steady progress",
-    description:
-      "Explore courses and batches that match your class and learning goals.",
-  },
-];
+import MissionVisionSection from "./missionVisionSection";
+import WhyChooseSection from "./whyChooseSection";
+import JoinTodaySection from "./joinTodaySection";
 
 export default function AboutSection() {
   const { t } = useLanguage();
@@ -58,12 +42,6 @@ export default function AboutSection() {
                 "Math Lover is an online learning platform dedicated to helping students of Grade 6–10 become confident in Mathematics. We believe that every student can achieve more with the right guidance and practice.",
               )}
             </p>
-            <Link
-              href="/courses"
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-[#5d8cf0] px-6 text-xs font-bold text-white shadow-[0_10px_30px_rgba(66,122,232,0.28)] transition hover:-translate-y-0.5 hover:bg-[#78a1f5]"
-            >
-              {t("Start Learning")}
-            </Link>
           </div>
 
           <div className="hero-illustration-enter relative mt-6 flex items-end justify-end lg:mt-0">
@@ -78,25 +56,11 @@ export default function AboutSection() {
         </div>
       </section>
 
-      <section
-        aria-label={t("About features")}
-        className="mx-auto w-full max-w-[1180px] px-5 py-12 sm:px-8 lg:px-10"
-      >
-        <div className="grid gap-5 md:grid-cols-3">
-          {aboutFeatures.map(({ title, description }) => (
-            <article
-              key={title}
-              className="scroll-reveal rounded-2xl border border-[#173761] bg-[#071426] p-6"
-              data-scroll-reveal
-            >
-              <h2 className="text-lg font-semibold text-white">{t(title)}</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-400">
-                {t(description)}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <MissionVisionSection />
+
+      <WhyChooseSection />
+
+      <JoinTodaySection />
       </main>
     </ScrollReveal>
   );

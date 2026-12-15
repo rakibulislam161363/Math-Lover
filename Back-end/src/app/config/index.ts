@@ -15,6 +15,8 @@ const config = {
   smtp_user: process.env.SMTP_USER!,
 	smtp_password: process.env.SMTP_PASSWORD!,
 	email_sender: process.env.EMAIL_SENDER!,
+  contact_email:
+    process.env.CONTACT_EMAIL?.trim() || "mathlover.edu@gmail.com",
   bkashPraNumber: process.env.BKASH_PRA_NUMBER?.trim(),
   bkashQrCodeUrl: process.env.BKASH_QR_CODE_URL?.trim(),
 }

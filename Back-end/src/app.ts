@@ -17,6 +17,7 @@ import noticesRoutes from "./app/modules/notices/notices.route";
 import materialsRoutes from "./app/modules/materials/materials.route";
 import notificationsRoutes from "./app/modules/notifications/notifications.route";
 import quizzesRoutes from "./app/modules/quizzes/quizzes.route";
+import contactRoutes from "./app/modules/contact/contact.route";
 
 const app: Application = express();
 app.use(
@@ -49,6 +50,7 @@ app.use("/api", noticesRoutes);
 app.use("/api", materialsRoutes);
 app.use("/api", notificationsRoutes);
 app.use("/api", quizzesRoutes);
+app.use("/api", contactRoutes);
 
 app.use(notFound);
 app.use(globalErrorHandler);

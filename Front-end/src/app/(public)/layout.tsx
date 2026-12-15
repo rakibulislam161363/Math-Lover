@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import { usePathname } from "next/navigation";
 import Navbar from "../Navbar";
 import FooterSection from "./_component/home/footerSection";
 import ScrollReveal from "./_component/ScrollReveal";
@@ -8,6 +9,8 @@ import ScrollReveal from "./_component/ScrollReveal";
 export default function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const pathname = usePathname();
+
   return (
     <>
       <Suspense
@@ -21,7 +24,9 @@ export default function PublicLayout({
       </Suspense>
       {children}
       <ScrollReveal>
-        <FooterSection />
+        <FooterSection
+          compactSpacing={pathname === "/about" || pathname === "/contact"}
+        />
       </ScrollReveal>
     </>
   );
