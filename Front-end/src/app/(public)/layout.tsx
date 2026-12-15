@@ -9,8 +9,6 @@ import ScrollReveal from "./_component/ScrollReveal";
 export default function PublicLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const pathname = usePathname();
-
   return (
     <>
       <Suspense
@@ -23,11 +21,21 @@ export default function PublicLayout({
         <Navbar />
       </Suspense>
       {children}
-      <ScrollReveal>
-        <FooterSection
-          compactSpacing={pathname === "/about" || pathname === "/contact"}
-        />
-      </ScrollReveal>
+      <Suspense fallback={<ScrollReveal><FooterSection /></ScrollReveal>}>
+        <PublicFooter />
+      </Suspense>
     </>
+  );
+}
+
+function PublicFooter() {
+  const pathname = usePathname();
+
+  return (
+    <ScrollReveal>
+      <FooterSection
+        compactSpacing={pathname === "/about" || pathname === "/contact"}
+      />
+    </ScrollReveal>
   );
 }
