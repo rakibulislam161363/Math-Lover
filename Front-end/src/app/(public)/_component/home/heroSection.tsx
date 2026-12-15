@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Play } from "lucide-react";
-import CircuitBackground from "../../CircuitBackground";
+import CircuitBackground from "../../../CircuitBackground";
 import { useLanguage } from "@/providers/language.provider";
 
 function HeroIllustration() {

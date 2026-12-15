@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -74,10 +73,10 @@ export default function LoginForm() {
 
   return (
     <>
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-200">
+      <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+        <label className="block text-xs font-medium text-slate-200">
           {t("Email address")}
-          <span className="relative mt-2.5 block">
+          <span className="relative mt-2 block">
             <input
               type="email"
               name="email"
@@ -86,30 +85,30 @@ export default function LoginForm() {
               spellCheck={false}
               required
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-white/10 bg-[#07151c]/80 py-3.5 pl-11 pr-4 text-white outline-none transition placeholder:text-slate-500 hover:border-white/20 focus:border-cyan-300/70 focus:ring-4 focus:ring-cyan-300/10"
+              className="w-full rounded-lg border border-[#1b315b] bg-[#08152d] py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-blue-400/50 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
               aria-label={t("Email address")}
             />
-            <Mail aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Mail aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           </span>
         </label>
-        <label className="block text-sm font-medium text-slate-200">
+        <label className="block text-xs font-medium text-slate-200">
           {t("Password")}
-          <span className="relative mt-2.5 block">
+          <span className="relative mt-2 block">
             <input
               type={showPassword ? "text" : "password"}
               name="password"
               autoComplete="current-password"
               required
               placeholder={t("Enter your password")}
-              className="w-full rounded-xl border border-white/10 bg-[#07151c]/80 py-3.5 pl-11 pr-12 text-white outline-none transition placeholder:text-slate-500 hover:border-white/20 focus:border-cyan-300/70 focus:ring-4 focus:ring-cyan-300/10"
+              className="w-full rounded-lg border border-[#1b315b] bg-[#08152d] py-3 pl-10 pr-12 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-blue-400/50 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
             />
-            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={t(showPassword ? "Hide password" : "Show password")}
               aria-pressed={showPassword}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
               {showPassword ? (
                 <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -127,18 +126,12 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 px-4 py-3.5 font-semibold text-[#041116] shadow-[0_8px_28px_rgba(34,211,238,0.16)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+          className="group flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0866ff] to-[#0649ed] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,91,255,0.26)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? t("Signing you in...") : t("Sign in")}
           {!isPending && <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>}
         </button>
       </form>
-      <p className="mt-7 text-center text-sm text-slate-400">
-        {t("New to Math Lover?")}{" "}
-        <Link href="/register" className="font-semibold text-cyan-200 transition hover:text-cyan-100">
-          {t("Create an account")}
-        </Link>
-      </p>
     </>
   );
 }

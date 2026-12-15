@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  Phone,
+  UserRound,
+} from "lucide-react";
+import { type FormEvent, useState } from "react";
 import { useRegistration } from "@/hooks";
 import GoogleLoginComponent from "@/modules/google-login/GoogleLogin";
 import { useLanguage } from "@/providers/language.provider";
@@ -12,6 +20,7 @@ export default function RegisterForm() {
   const router = useRouter();
   const { mutateAsync: register, isPending } = useRegistration();
   const [errorMessage, setErrorMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,73 +47,104 @@ export default function RegisterForm() {
 
   return (
     <>
-      <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium">
+      <form className="mt-5 space-y-3" onSubmit={handleSubmit}>
+        <label className="block text-xs font-medium text-slate-200">
           {t("Full name")}
-          <input
-            name="fullName"
-            autoComplete="name"
-            required
-            minLength={2}
-            maxLength={100}
-            className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-cyan-300"
-          />
+          <span className="relative mt-1.5 block">
+            <input
+              name="fullName"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={100}
+              placeholder={t("Full name")}
+              className="w-full rounded-lg border border-[#1b315b] bg-[#08152d] py-2.5 pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-blue-400/50 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+            />
+            <UserRound aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          </span>
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-xs font-medium text-slate-200">
           {t("Email address")}
-          <input
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-cyan-300"
-          />
+          <span className="relative mt-1.5 block">
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              placeholder={t("Email address")}
+              className="w-full rounded-lg border border-[#1b315b] bg-[#08152d] py-2.5 pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-blue-400/50 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+            />
+            <Mail aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          </span>
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-xs font-medium text-slate-200">
           {t("Phone")} <span className="text-slate-400">{t("(optional)")}</span>
-          <input
-            type="tel"
-            name="phone"
-            autoComplete="tel"
-            maxLength={32}
-            className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-cyan-300"
-          />
+          <span className="relative mt-1.5 block">
+            <input
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              maxLength={32}
+              placeholder={t("Phone")}
+              className="w-full rounded-lg border border-[#1b315b] bg-[#08152d] py-2.5 pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-blue-400/50 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+            />
+            <Phone aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          </span>
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-xs font-medium text-slate-200">
           {t("Password")}
-          <input
-            type="password"
-            name="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-cyan-300"
-          />
+          <span className="relative mt-1.5 block">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              placeholder={t("Password")}
+              className="w-full rounded-lg border border-[#1b315b] bg-[#08152d] py-2.5 pl-10 pr-10 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-blue-400/50 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"
+            />
+            <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={t(showPassword ? "Hide password" : "Show password")}
+              aria-pressed={showPassword}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              {showPassword ? (
+                <EyeOff aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <Eye aria-hidden="true" className="h-4 w-4" />
+              )}
+            </button>
+          </span>
         </label>
         {errorMessage && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/10 px-3 py-2 text-xs text-rose-200">
             {t(errorMessage)}
           </p>
         )}
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-xl bg-violet-500 px-4 py-3 font-semibold hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-lg bg-gradient-to-r from-[#0866ff] to-[#0649ed] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,91,255,0.26)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? t("Creating account...") : t("Create an account")}
+          {isPending ? t("Creating account...") : t("Register")}
         </button>
       </form>
-      <div className="my-6 flex items-center gap-3 text-xs text-slate-500">
-        <span className="h-px flex-1 bg-white/10" />
+      <div className="my-4 flex items-center gap-3 text-[10px] text-slate-500">
+        <span className="h-px flex-1 bg-[#1a2c4b]" />
         <span>{t("Or register with")}</span>
-        <span className="h-px flex-1 bg-white/10" />
+        <span className="h-px flex-1 bg-[#1a2c4b]" />
       </div>
-      <div className="flex justify-center">
+      <div className="flex min-h-10 justify-center">
         <GoogleLoginComponent />
       </div>
-      <p className="mt-6 text-center text-sm text-slate-400">
+      <p className="mt-4 text-center text-xs text-slate-400">
         {t("Already have an account?")}{" "}
-        <Link href="/login" className="text-cyan-200">
+        <Link href="/login" className="font-semibold text-blue-300 transition hover:text-blue-200">
           {t("Login")}
         </Link>
       </p>

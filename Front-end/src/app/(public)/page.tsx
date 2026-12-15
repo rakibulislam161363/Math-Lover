@@ -1,13 +1,20 @@
-import HeroSection from "./_component/heroSection";
-import FeaturesSection from "./_component/featuresSection";
-import CoursesSection from "./_component/coursesSection";
+import HeroSection from "./_component/home/heroSection";
+import FeaturesSection from "./_component/home/featuresSection";
+import StatsSection from "./_component/home/statsSection";
+import CoursesSection from "./_component/home/coursesSection";
+import PromoSection from "./_component/home/promoSection";
+import ScrollReveal from "./_component/ScrollReveal";
 
 export default function Home() {
   return (
     <>
       <HeroSection />
       <FeaturesSection />
-      <CoursesSection />
+      <ScrollReveal>
+        <CoursesSection />
+        <StatsSection />
+        <PromoSection />
+      </ScrollReveal>
     </>
   );
 }

@@ -130,6 +130,32 @@
   }
 }
 
+html,
+body,
+* {
+  scrollbar-color: #3785f7 #071426 !important;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #071426 !important;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid #071426 !important;
+  border-radius: 999px !important;
+  background: #3785f7 !important;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #78a1f5 !important;
+}
+
 .features-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -207,8 +233,146 @@
   }
 }
 
+@keyframes promo-target-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes auth-image-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.auth-image-float {
+  animation: auth-image-float 5s ease-in-out infinite;
+}
+
+@keyframes promo-sheen {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateX(0) skewX(-20deg);
+  }
+  28% {
+    opacity: 0.5;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translateX(550%) skewX(-20deg);
+  }
+}
+
+@keyframes promo-border-glow {
+  0%,
+  100% {
+    border-color: #2a5ca0;
+    box-shadow: 0 0 0 rgba(55, 133, 247, 0);
+  }
+  50% {
+    border-color: #4384e2;
+    box-shadow: 0 0 24px rgba(55, 133, 247, 0.2);
+  }
+}
+
+@keyframes footer-card-glow {
+  0%,
+  100% {
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
+  }
+  50% {
+    box-shadow: 0 12px 34px rgba(31, 100, 190, 0.18);
+  }
+}
+
+.promo-target-float {
+  animation: promo-target-float 3s ease-in-out infinite;
+}
+
+.promo-banner {
+  animation: promo-border-glow 5s ease-in-out infinite;
+}
+
+.promo-banner::before {
+  position: absolute;
+  z-index: 1;
+  top: -50%;
+  bottom: -50%;
+  left: -35%;
+  width: 25%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(125, 180, 255, 0.16),
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+  animation: promo-sheen 6s ease-in-out infinite;
+}
+
+.promo-join-button {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.promo-join-button:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 22px rgba(55, 133, 247, 0.62);
+}
+
+.footer-brand-enter,
+.footer-card-enter {
+  animation: hero-content-enter 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.footer-brand-enter {
+  animation-delay: 100ms;
+}
+
+.footer-card-enter {
+  animation-delay: 240ms;
+}
+
+.footer-card-glow {
+  animation: footer-card-glow 6s ease-in-out infinite;
+}
+
+.footer-social-link svg {
+  transition: transform 180ms ease;
+}
+
+.footer-social-link:hover svg {
+  transform: scale(1.16) rotate(-6deg);
+}
+
 .hero-content-enter {
   animation: hero-content-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.section-enter {
+  animation: hero-content-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.scroll-reveal.is-visible {
+  animation: hero-content-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-illustration-enter {
@@ -227,10 +391,31 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-content-enter,
+  .section-enter,
   .hero-illustration-enter,
-  .feature-card-enter {
+  .feature-card-enter,
+  .promo-target-float,
+  .auth-image-float,
+  .promo-banner,
+  .footer-brand-enter,
+  .footer-card-enter,
+  .footer-card-glow,
+  .promo-banner::before {
     animation: none;
     transition: none;
+  }
+
+  .scroll-reveal,
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+
+  .promo-join-button:hover,
+  .footer-social-link:hover svg {
+    transform: none;
   }
 
   .feature-card-enter:hover {
