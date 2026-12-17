@@ -34,7 +34,12 @@ function PublicFooter() {
   return (
     <ScrollReveal>
       <FooterSection
-        compactSpacing={pathname === "/about" || pathname === "/contact"}
+        compactSpacing={
+          pathname === "/about" ||
+          pathname === "/contact" ||
+          pathname === "/courses" ||
+          pathname === "/batches"
+        }
       />
     </ScrollReveal>
   );

@@ -162,11 +162,22 @@ body,
   gap: 0.75rem;
 }
 
+.course-section-layout,
 .course-grade-grid {
   display: grid;
 }
 
+.course-section-layout {
+  gap: 1rem;
+}
+
 .course-grade-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.course-landing-grid {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.625rem;
 }
@@ -179,7 +190,28 @@ body,
 
 @media (min-width: 640px) {
   .course-grade-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .course-landing-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .course-section-layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.4fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .course-grade-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .course-landing-grid {
+    gap: 1rem;
   }
 }
 

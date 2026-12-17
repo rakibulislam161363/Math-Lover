@@ -12,9 +12,16 @@ import {
 } from "@/lib/public-catalog";
 import { formatClassLevel } from "@/lib/i18n";
 import { useLanguage } from "@/providers/language.provider";
+import CourseClassesSection from "@/app/(public)/_component/courses/courseClassesSection";
+import BatchesSection from "@/app/(public)/_component/batches/batchesSection";
 
 function formatNumber(value: number, language: "bn" | "en") {
   return value.toLocaleString(language === "bn" ? "bn-BD" : "en-BD");
+}
+
+function getClassLevelNumber(classLevel: string) {
+  const number = Number(classLevel.match(/\d+/)?.[0]);
+  return Number.isFinite(number) ? number : Number.MAX_SAFE_INTEGER;
 }
 
 function PageMessage({
@@ -64,38 +71,6 @@ function PageTitle({
   );
 }
 
-function CourseCard({ course }: { course: PublicCourse }) {
-  const { language, t } = useLanguage();
-  const lowestPrice = course.batches?.length
-    ? Math.min(...course.batches.map((batch) => Number(batch.monthlyFee)))
-    : null;
-
-  return (
-    <article className="rounded-3xl border border-white/10 bg-[#07151c] p-6 transition hover:border-cyan-200/30">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">
-        {formatClassLevel(course.classLevel, language)}
-      </p>
-      <h2 className="mt-3 text-xl font-semibold text-white">{course.title}</h2>
-      <p className="mt-3 min-h-12 text-sm leading-6 text-slate-400">
-        {course.description || t("Explore lessons and available batches for this course.")}
-      </p>
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <span className="text-sm text-slate-300">
-          {lowestPrice === null
-            ? t("No open batches")
-            : t("From ৳{price} / month").replace("{price}", formatNumber(lowestPrice, language))}
-        </span>
-        <Link
-          href={`/courses/${encodeURIComponent(course.slug)}`}
-          className="rounded-full bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-400"
-        >
-          {t("View course")}
-        </Link>
-      </div>
-    </article>
-  );
-}
-
 function BatchCard({ batch }: { batch: PublicBatch }) {
   const { language, t } = useLanguage();
 
@@ -129,9 +104,8 @@ export function CoursesCatalog({
 }: {
   initialClassLevel?: string;
 }) {
-  const { language, t } = useLanguage();
   const [courses, setCourses] = useState<PublicCourse[]>([]);
-  const [classLevel, setClassLevel] = useState(initialClassLevel);
+  const classLevel = initialClassLevel;
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -156,40 +130,21 @@ export function CoursesCatalog({
   }, [classLevel]);
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-6 py-14 sm:px-10">
-      <PageTitle
-        eyebrow="Learn at your pace"
-        title="Browse courses"
-        description="Find a math course for your class and explore the batches currently accepting students."
-      />
-      <label className="mb-6 inline-flex items-center gap-3 text-sm text-slate-300">
-        {t("Class")}
-        <select
-          value={classLevel}
-          onChange={(event) => {
-            setClassLevel(event.target.value);
-            setStatus("loading");
-            setErrorMessage("");
-          }}
-          className="rounded-xl border border-white/10 bg-[#07151c] px-4 py-2 text-white"
-        >
-          <option value="">{t("All classes")}</option>
-          {[6, 7, 8, 9, 10].map((level) => (
-            <option key={level} value={`CLASS_${level}`}>
-              {formatClassLevel(`CLASS_${level}`, language)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {status === "loading" && <PageMessage message="Loading courses..." />}
+    <main className="mx-auto w-full max-w-6xl px-6 pt-10 pb-4 sm:px-10 sm:pt-12 sm:pb-6">
+      {status === "loading" ? (
+        <CourseClassesSection courses={[]} isLoading />
+      ) : status === "ready" && courses.length > 0 ? (
+        <CourseClassesSection courses={courses} />
+      ) : (
+        <PageTitle
+          eyebrow="Learn at your pace"
+          title="Browse courses"
+          description="Find a math course for your class and explore the batches currently accepting students."
+        />
+      )}
       {status === "error" && <PageMessage message={errorMessage} isError />}
       {status === "ready" && courses.length === 0 && (
         <PageMessage message="No published courses are available right now. Please check back soon." />
-      )}
-      {status === "ready" && courses.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => <CourseCard key={course.id} course={course} />)}
-        </div>
       )}
     </main>
   );
@@ -248,6 +203,7 @@ export function CourseDetails({ slug }: { slug: string }) {
 
 export function BatchesCatalog() {
   const [batches, setBatches] = useState<PublicBatch[]>([]);
+  const [selectedClassLevel, setSelectedClassLevel] = useState("CLASS_6");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -257,6 +213,16 @@ export function BatchesCatalog() {
       .then((result) => {
         if (!controller.signal.aborted) {
           setBatches(result);
+          const firstAvailableClass = result
+            .map((batch) => batch.course?.classLevel)
+            .filter((classLevel): classLevel is string => Boolean(classLevel))
+            .sort(
+              (first, second) =>
+                getClassLevelNumber(first) - getClassLevelNumber(second),
+            )[0];
+          if (firstAvailableClass) {
+            setSelectedClassLevel(firstAvailableClass);
+          }
           setStatus("ready");
         }
       })
@@ -272,20 +238,17 @@ export function BatchesCatalog() {
   }, []);
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-6 py-14 sm:px-10">
-      <PageTitle
-        eyebrow="Admissions open"
-        title="Browse batches"
-        description="Compare active batches, monthly fees, and schedules before you register."
+    <main className="w-full pt-5 pb-2 sm:pt-7">
+      <BatchesSection
+        batches={batches}
+        selectedClassLevel={selectedClassLevel}
+        onSelectClassLevel={setSelectedClassLevel}
+        isLoading={status === "loading"}
+        hasError={status === "error"}
       />
-      {status === "loading" && <PageMessage message="Loading batches..." />}
-      {status === "error" && <PageMessage message={errorMessage} isError />}
-      {status === "ready" && batches.length === 0 && (
-        <PageMessage message="There are no batches accepting students right now." />
-      )}
-      {status === "ready" && batches.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {batches.map((batch) => <BatchCard key={batch.id} batch={batch} />)}
+      {status === "error" && (
+        <div className="mx-auto max-w-[1180px] px-4 pt-3 sm:px-6 lg:px-8">
+          <PageMessage message={errorMessage} isError />
         </div>
       )}
     </main>

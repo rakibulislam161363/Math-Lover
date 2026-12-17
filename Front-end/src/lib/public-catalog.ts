@@ -19,6 +19,9 @@ export type PublicBatch = {
     endTime: string;
     timezone: string;
   }[];
+  _count?: {
+    enrollments: number;
+  };
   course?: PublicCourse;
 };
 

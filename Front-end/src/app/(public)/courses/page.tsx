@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { CoursesCatalog } from "@/components/public/catalog-pages";
+import CourseClassesSection from "../_component/courses/courseClassesSection";
 
 const validClassLevels = new Set([
   "CLASS_6",
@@ -36,8 +37,8 @@ export default function CoursesPage({
   return (
     <Suspense
       fallback={
-        <main className="mx-auto min-h-screen max-w-6xl px-6 py-14 sm:px-10">
-          <p className="text-sm text-slate-400">Loading courses...</p>
+        <main className="mx-auto w-full max-w-6xl px-6 pt-10 pb-4 sm:px-10 sm:pt-12 sm:pb-6">
+          <CourseClassesSection courses={[]} isLoading />
         </main>
       }
     >

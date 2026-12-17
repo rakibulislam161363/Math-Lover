@@ -83,7 +83,17 @@ export const listPublicBatches = (courseId?: string) =>
       OR: [{ endDate: null }, { endDate: { gte: new Date() } }],
       course: { is: { isPublished: true } },
     },
-    include: { course: true },
+    include: {
+      course: true,
+      schedules: { where: { isActive: true } },
+      _count: {
+        select: {
+          enrollments: {
+            where: { status: EnrollmentStatus.ACTIVE },
+          },
+        },
+      },
+    },
   });
 
 export const getPublicBatch = (id: string) =>
