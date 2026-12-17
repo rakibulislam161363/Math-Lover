@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import LoginForm from "@/components/form/login-form";
-import GoogleLoginComponent from "@/modules/google-login/GoogleLogin";
+import GoogleLoginComponent, {
+  isGoogleOAuthConfigured,
+} from "@/modules/google-login/GoogleLogin";
 import loginImage from "@/assets/auth/login-image.png";
 import { useLanguage } from "@/providers/language.provider";
 
@@ -87,14 +89,18 @@ export default function LoginPage() {
 
               <LoginForm />
 
-              <div className="my-4 flex items-center gap-3 text-[10px] text-slate-500">
-                <span className="h-px flex-1 bg-[#1a2c4b]" />
-                <span>{t("Or sign in with")}</span>
-                <span className="h-px flex-1 bg-[#1a2c4b]" />
-              </div>
-              <div className="flex min-h-10 justify-center">
-                <GoogleLoginComponent />
-              </div>
+              {isGoogleOAuthConfigured && (
+                <>
+                  <div className="my-4 flex items-center gap-3 text-[10px] text-slate-500">
+                    <span className="h-px flex-1 bg-[#1a2c4b]" />
+                    <span>{t("Or sign in with")}</span>
+                    <span className="h-px flex-1 bg-[#1a2c4b]" />
+                  </div>
+                  <div className="flex min-h-10 justify-center">
+                    <GoogleLoginComponent />
+                  </div>
+                </>
+              )}
 
               <p className="mt-5 text-center text-xs text-slate-400">
                 {t("New to Math Lover?")}{" "}

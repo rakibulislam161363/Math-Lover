@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useRegistration } from "@/hooks";
-import GoogleLoginComponent from "@/modules/google-login/GoogleLogin";
+import GoogleLoginComponent, {
+  isGoogleOAuthConfigured,
+} from "@/modules/google-login/GoogleLogin";
 import { useLanguage } from "@/providers/language.provider";
 
 export default function RegisterForm() {
@@ -134,14 +136,18 @@ export default function RegisterForm() {
           {isPending ? t("Creating account...") : t("Register")}
         </button>
       </form>
-      <div className="my-4 flex items-center gap-3 text-[10px] text-slate-500">
-        <span className="h-px flex-1 bg-[#1a2c4b]" />
-        <span>{t("Or register with")}</span>
-        <span className="h-px flex-1 bg-[#1a2c4b]" />
-      </div>
-      <div className="flex min-h-10 justify-center">
-        <GoogleLoginComponent />
-      </div>
+      {isGoogleOAuthConfigured && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-[10px] text-slate-500">
+            <span className="h-px flex-1 bg-[#1a2c4b]" />
+            <span>{t("Or register with")}</span>
+            <span className="h-px flex-1 bg-[#1a2c4b]" />
+          </div>
+          <div className="flex min-h-10 justify-center">
+            <GoogleLoginComponent />
+          </div>
+        </>
+      )}
       <p className="mt-4 text-center text-xs text-slate-400">
         {t("Already have an account?")}{" "}
         <Link href="/login" className="font-semibold text-blue-300 transition hover:text-blue-200">

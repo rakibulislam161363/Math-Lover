@@ -5,6 +5,10 @@ import { useGoogleOAuth } from "@/hooks";
 import { GoogleLogin } from "@react-oauth/google";
 import { useRouter } from "next/navigation";
 
+export const isGoogleOAuthConfigured = Boolean(
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+);
+
 function getGoogleOAuthErrorMessage(error: unknown): string {
   if (typeof error === "object" && error !== null && "data" in error) {
     const responseData = error.data;
@@ -28,6 +32,10 @@ function getGoogleOAuthErrorMessage(error: unknown): string {
 export default function GoogleLoginComponent() {
   const router = useRouter();
   const { mutate: googleLogin } = useGoogleOAuth();
+
+  if (!isGoogleOAuthConfigured) {
+    return null;
+  }
 
   const handleGoogleSuccess = (credentialResponse: { credential?: string }) => {
     const idToken = credentialResponse.credential;
