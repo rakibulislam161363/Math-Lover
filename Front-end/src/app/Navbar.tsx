@@ -7,8 +7,6 @@ import { useState } from "react";
 import {
   BookOpen,
   CalendarDays,
-  CircleHelp,
-  CreditCard,
   Info,
   LogIn,
   UserPlus,
@@ -43,20 +41,6 @@ const featureLinks = [
     description: "See schedules and open seats",
     icon: CalendarDays,
     tone: "bg-indigo-950/80 text-violet-300",
-  },
-  {
-    href: "/pricing",
-    label: "Admission",
-    description: "Fees and enrollment details",
-    icon: CreditCard,
-    tone: "bg-amber-950/80 text-amber-300",
-  },
-  {
-    href: "/contact",
-    label: "Get help",
-    description: "Questions about joining?",
-    icon: CircleHelp,
-    tone: "bg-fuchsia-950/70 text-pink-300",
   },
 ];
 
@@ -238,11 +222,6 @@ export default function Navbar() {
                     ))}
                   </div>
                 </NavigationMenuContent>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <MenuLink href="/pricing" active={isActivePath(pathname, "/pricing")}>
-                  {t("Pricing")}
-                </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <MenuLink href="/about" active={isActivePath(pathname, "/about")}>

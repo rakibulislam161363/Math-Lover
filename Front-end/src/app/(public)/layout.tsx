@@ -32,7 +32,7 @@ function PublicFooter() {
   const pathname = usePathname();
 
   return (
-    <ScrollReveal>
+    <ScrollReveal key={pathname}>
       <FooterSection
         compactSpacing={
           pathname === "/about" ||
