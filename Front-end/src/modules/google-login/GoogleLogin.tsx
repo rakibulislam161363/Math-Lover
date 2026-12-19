@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/toast";
 import { useGoogleOAuth } from "@/hooks";
 import { GoogleLogin } from "@react-oauth/google";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const isGoogleOAuthConfigured = Boolean(
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
@@ -31,6 +32,7 @@ function getGoogleOAuthErrorMessage(error: unknown): string {
 
 export default function GoogleLoginComponent() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { mutate: googleLogin } = useGoogleOAuth();
 
   if (!isGoogleOAuthConfigured) {
@@ -52,7 +54,8 @@ export default function GoogleLoginComponent() {
     googleLogin(
       { idToken },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey: ["user"] });
           toast.add({
             title: "Logged in Successfully",
             description: "Welcome back",

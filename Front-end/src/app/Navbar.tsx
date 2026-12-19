@@ -11,8 +11,10 @@ import {
   LogIn,
   UserPlus,
 } from "lucide-react";
+import AccountMenu from "@/components/ui/account-menu";
 import LanguageToggle from "@/components/ui/language-toggle";
 import { useLanguage } from "@/providers/language.provider";
+import { useGetMe } from "@/hooks/auth.hook";
 import {
   Collapsible,
   CollapsibleContent,
@@ -20,11 +22,9 @@ import {
 } from "@/components/ui/collapsible";
 import {
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 
 const featureLinks = [
@@ -100,14 +100,12 @@ function FeatureCard({
   icon: Icon,
   tone,
   onSelect,
-  isMenuLink = false,
   active = false,
 }: (typeof mobileLinks)[number] & {
   onSelect?: () => void;
-  isMenuLink?: boolean;
   active?: boolean;
 }) {
-  const className = `group relative flex min-h-24 flex-col items-center justify-center rounded-2xl border border-white/[0.04] px-3 py-3 text-center transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200/30 hover:!bg-cyan-300/10 hover:!text-cyan-100 hover:brightness-110 focus:!bg-cyan-300/10 focus:!text-cyan-100 data-[active=true]:border-cyan-200/30 data-[active=true]:bg-cyan-300/10 data-[active=true]:text-cyan-100 ${isMenuLink ? "md:after:absolute md:after:bottom-1 md:after:left-1/2 md:after:h-0.5 md:after:w-0 md:after:-translate-x-1/2 md:after:rounded-full md:after:bg-cyan-300 md:after:transition-all md:after:duration-200" : ""} ${isMenuLink && active ? "md:after:w-8" : ""} ${tone}`;
+  const className = `group relative flex min-h-24 flex-col items-center justify-center rounded-2xl border border-white/[0.04] px-3 py-3 text-center transition duration-200 hover:-translate-y-0.5 hover:border-cyan-200/30 hover:!bg-cyan-300/10 hover:!text-cyan-100 hover:brightness-110 focus:!bg-cyan-300/10 focus:!text-cyan-100 data-[active=true]:border-cyan-200/30 data-[active=true]:bg-cyan-300/10 data-[active=true]:text-cyan-100 ${tone}`;
   const content = (
     <>
       <span className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
@@ -119,20 +117,6 @@ function FeatureCard({
       </span>
     </>
   );
-
-  if (isMenuLink) {
-    return (
-      <NavigationMenuLink
-        href={href}
-        render={<Link href={href} />}
-        active={active}
-        closeOnClick
-        className={className}
-      >
-        {content}
-      </NavigationMenuLink>
-    );
-  }
 
   return (
     <Link
@@ -172,16 +156,17 @@ function MenuLink({
 
 export default function Navbar() {
   const { t } = useLanguage();
+  const { data: currentUserData, isPending: isUserPending } = useGetMe();
+  const user = currentUserData?.data.user;
+  const showGuestActions = !isUserPending && !user;
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const isFeatureRoute =
-    isActivePath(pathname, "/courses") || isActivePath(pathname, "/batches");
-  const localizedFeatureLinks = featureLinks.map((link) => ({
-    ...link,
-    label: t(link.label),
-    description: t(link.description),
-  }));
-  const localizedMobileLinks = mobileLinks.map((link) => ({
+  const visibleMobileLinks = mobileLinks.filter(
+    (link) =>
+      showGuestActions ||
+      (link.href !== "/login" && link.href !== "/register"),
+  );
+  const localizedMobileLinks = visibleMobileLinks.map((link) => ({
     ...link,
     label: t(link.label),
     description: t(link.description),
@@ -207,21 +192,14 @@ export default function Navbar() {
           >
             <NavigationMenuList className="gap-1">
               <NavigationMenuItem>
-                <NavigationMenuTrigger className={`relative h-9 rounded-full bg-transparent px-3 text-slate-300 hover:!bg-cyan-300/10 hover:!text-cyan-200 focus:!bg-cyan-300/10 focus:!text-cyan-200 data-popup-open:!bg-cyan-300/10 data-popup-open:!text-cyan-200 data-open:!bg-cyan-300/10 data-open:!text-cyan-200 after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:-translate-x-1/2 after:rounded-full after:bg-cyan-300 after:transition-all after:duration-200 ${isFeatureRoute ? "after:w-5" : "after:w-0"}`}>
-                  {t("Features")}
-                </NavigationMenuTrigger>
-                <NavigationMenuContent className="rounded-3xl border border-white/10 bg-[#15151f] p-2 text-white shadow-2xl">
-                  <div className="grid w-[22rem] grid-cols-2 gap-2">
-                    {localizedFeatureLinks.map((link) => (
-                      <FeatureCard
-                        key={link.href}
-                        {...link}
-                        active={isActivePath(pathname, link.href)}
-                        isMenuLink
-                      />
-                    ))}
-                  </div>
-                </NavigationMenuContent>
+                <MenuLink href="/courses" active={isActivePath(pathname, "/courses")}>
+                  {t("Courses")}
+                </MenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <MenuLink href="/batches" active={isActivePath(pathname, "/batches")}>
+                  {t("Batches")}
+                </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <MenuLink href="/about" active={isActivePath(pathname, "/about")}>
@@ -233,24 +211,36 @@ export default function Navbar() {
                   {t("Contact")}
                 </MenuLink>
               </NavigationMenuItem>
-              <NavigationMenuItem>
-                <MenuLink href="/login" active={isActivePath(pathname, "/login")}>
-                  {t("Login")}
-                </MenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <MenuLink
-                  href="/register"
-                  active={isActivePath(pathname, "/register")}
-                  className="bg-violet-500 px-4 text-white hover:bg-violet-400 focus:bg-violet-400 data-[active=true]:bg-violet-400 data-[active=true]:text-white"
-                >
-                  {t("Register")}
-                </MenuLink>
-              </NavigationMenuItem>
+              {showGuestActions && (
+                <>
+                  <NavigationMenuItem>
+                    <MenuLink href="/login" active={isActivePath(pathname, "/login")}>
+                      {t("Login")}
+                    </MenuLink>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
+                    <MenuLink
+                      href="/register"
+                      active={isActivePath(pathname, "/register")}
+                      className="bg-violet-500 px-4 text-white hover:bg-violet-400 focus:bg-violet-400 data-[active=true]:bg-violet-400 data-[active=true]:text-white"
+                    >
+                      {t("Register")}
+                    </MenuLink>
+                  </NavigationMenuItem>
+                </>
+              )}
             </NavigationMenuList>
           </NavigationMenu>
 
           <LanguageToggle />
+          {user ? (
+            <AccountMenu user={user} />
+          ) : isUserPending ? (
+            <span
+              aria-hidden="true"
+              className="h-9 w-9 animate-pulse rounded-full bg-white/10"
+            />
+          ) : null}
 
           <CollapsibleTrigger
             aria-label={t(mobileOpen ? "Close navigation" : "Open navigation")}

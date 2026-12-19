@@ -14,3 +14,17 @@ export interface VerifyAccountPayload {
   email: string;
   otp: string;
 }
+
+export interface AuthenticatedUser {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  avatarUrl?: string | null;
+}
+
+export interface CurrentUserResponse {
+  data: {
+    user: AuthenticatedUser;
+  };
+}

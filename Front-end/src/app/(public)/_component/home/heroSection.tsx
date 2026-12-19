@@ -37,7 +37,7 @@ export default function HeroSection() {
         <div className="hero-content-enter relative z-20 max-w-[560px] py-3 sm:py-6 lg:py-0">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full text-xs font-bold text-amber-300">
             <span className="text-base" aria-hidden="true">★</span>
-            <span>Learn • Practice • Excel</span>
+            <span>{t("Better Learning, Brighter Future")}</span>
           </div>
 
           <h1
@@ -50,7 +50,8 @@ export default function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-[480px] text-sm font-medium leading-6 text-slate-200 sm:text-base">
-            Your trusted online platform to learn<br className="hidden sm:block" /> Mathematics for Grades 6–10
+            {t("Your trusted online platform to learn")}
+            <br className="hidden sm:block" /> {t("Mathematics for Grades 6–10")}
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -68,7 +69,7 @@ export default function HeroSection() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-300/70">
                 <Play className="h-2.5 w-2.5 fill-current" />
               </span>
-              Watch Intro
+              {t("Watch Intro")}
             </button>
           </div>
         </div>

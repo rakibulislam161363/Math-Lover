@@ -3,6 +3,7 @@ import {
   LoginPayload,
   RegistrationPayload,
   VerifyAccountPayload,
+  CurrentUserResponse,
 } from "@/types";
 
 export function userLogin(payload: LoginPayload) {
@@ -18,11 +19,11 @@ export function userRegistration(payload: RegistrationPayload) {
 }
 
 export function userLogout() {
-  return apiClient("/auth/logout", { method: "POST" });
+  return apiClient("/api/auth/logout", { method: "POST" });
 }
 
 export function getMe() {
-  return apiClient("/auth/me");
+  return apiClient<CurrentUserResponse>("/api/auth/me");
 }
 
 export function googleOAuth(payload: { idToken: string }) {
