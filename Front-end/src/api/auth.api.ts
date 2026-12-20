@@ -15,7 +15,7 @@ export function verifyAccount(payload: VerifyAccountPayload) {
 }
 
 export function userRegistration(payload: RegistrationPayload) {
-  return apiClient("/auth/register", { method: "POST", body: payload });
+  return apiClient("/api/auth/register", { method: "POST", body: payload });
 }
 
 export function userLogout() {
