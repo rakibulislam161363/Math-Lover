@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import LoginForm from "@/components/form/login-form";
 import GoogleLoginComponent, {
@@ -9,6 +11,24 @@ import GoogleLoginComponent, {
 } from "@/modules/google-login/GoogleLogin";
 import loginImage from "@/assets/auth/login-image.png";
 import { useLanguage } from "@/providers/language.provider";
+
+function RegisterLink() {
+  const { t } = useLanguage();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect");
+  const href = redirect
+    ? `/register?redirect=${encodeURIComponent(redirect)}`
+    : "/register";
+
+  return (
+    <Link
+      href={href}
+      className="font-semibold text-blue-300 transition hover:text-blue-200"
+    >
+      {t("Create an account")}
+    </Link>
+  );
+}
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -104,12 +124,18 @@ export default function LoginPage() {
 
               <p className="mt-5 text-center text-xs text-slate-400">
                 {t("New to Math Lover?")}{" "}
-                <Link
-                  href="/register"
-                  className="font-semibold text-blue-300 transition hover:text-blue-200"
+                <Suspense
+                  fallback={
+                    <Link
+                      href="/register"
+                      className="font-semibold text-blue-300 transition hover:text-blue-200"
+                    >
+                      {t("Create an account")}
+                    </Link>
+                  }
                 >
-                  {t("Create an account")}
-                </Link>
+                  <RegisterLink />
+                </Suspense>
               </p>
             </div>
           </div>

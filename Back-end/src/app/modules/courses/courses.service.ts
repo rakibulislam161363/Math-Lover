@@ -12,25 +12,16 @@ import {
 } from "./courses.interface";
 
 export const listCourses = async (
-  userId: string,
   userRole: UserRole,
   classLevel?: CourseClassLevel,
   includeUnpublished = false,
 ) => {
   const isAdmin = userRole === UserRole.ADMIN;
-  const studentProfile = isAdmin
-    ? null
-    : await prisma.studentProfile.findUnique({
-        where: { userId },
-        select: { classLevel: true },
-      });
-
-  if (!isAdmin && !studentProfile) return [];
 
   return prisma.course.findMany({
     where: {
       isPublished: isAdmin && includeUnpublished ? undefined : true,
-      classLevel: isAdmin ? classLevel : studentProfile?.classLevel,
+      classLevel,
     },
     include: {
       batches: isAdmin
@@ -116,24 +107,14 @@ export const createCourse = (data: CourseCreateInput) =>
 
 export const getCourse = async (
   slug: string,
-  userId: string,
   userRole: UserRole,
 ) => {
   const isAdmin = userRole === UserRole.ADMIN;
-  const studentProfile = isAdmin
-    ? null
-    : await prisma.studentProfile.findUnique({
-        where: { userId },
-        select: { classLevel: true },
-      });
-
-  if (!isAdmin && !studentProfile) return null;
 
   return prisma.course.findFirst({
     where: {
       slug,
       isPublished: isAdmin ? undefined : true,
-      classLevel: isAdmin ? undefined : studentProfile?.classLevel,
     },
     include: {
       batches: isAdmin
@@ -157,19 +138,9 @@ export const deleteCourse = (id: string) =>
 
 export const listBatches = async (
   courseId: string | undefined,
-  userId: string,
   userRole: UserRole,
 ) => {
   const isAdmin = userRole === UserRole.ADMIN;
-  const studentProfile = isAdmin
-    ? null
-    : await prisma.studentProfile.findUnique({
-        where: { userId },
-        select: { classLevel: true },
-      });
-
-  if (!isAdmin && !studentProfile) return [];
-  const classLevel = studentProfile?.classLevel;
 
   return prisma.batch.findMany({
     where: {
@@ -181,10 +152,7 @@ export const listBatches = async (
             enrollmentOpen: true,
             OR: [{ endDate: null }, { endDate: { gte: new Date() } }],
             course: {
-              is: {
-                isPublished: true,
-                classLevel,
-              },
+              is: { isPublished: true },
             },
           }),
     },
@@ -209,25 +177,14 @@ export const getBatch = async (
   }
 
   const now = new Date();
-  const studentProfile = await prisma.studentProfile.findUnique({
-    where: { userId },
-    select: { classLevel: true },
-  });
   const visibilityConditions = [
-    ...(studentProfile
-      ? [
-          {
-            status: "ACTIVE" as const,
-            enrollmentOpen: true,
-            course: {
-              is: {
-                isPublished: true,
-                classLevel: studentProfile.classLevel,
-              },
-            },
-          },
-        ]
-      : []),
+    {
+      status: "ACTIVE" as const,
+      enrollmentOpen: true,
+      course: {
+        is: { isPublished: true },
+      },
+    },
     {
       enrollments: {
         some: {

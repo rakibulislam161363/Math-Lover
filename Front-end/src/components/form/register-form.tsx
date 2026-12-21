@@ -39,7 +39,10 @@ export default function RegisterForm() {
         password: String(formData.get("password")),
         phone: phone || undefined,
       });
-      router.push(`/verify-account?email=${encodeURIComponent(email)}`);
+      const verificationParams = new URLSearchParams({ email });
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      if (redirect) verificationParams.set("redirect", redirect);
+      router.push(`/verify-account?${verificationParams.toString()}`);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to register. Please try again.",

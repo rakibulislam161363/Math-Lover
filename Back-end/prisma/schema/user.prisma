@@ -46,7 +46,7 @@ model RefreshSession {
 model StudentProfile {
   id           String     @id @default(uuid()) @db.Uuid
   userId       String     @unique @db.Uuid
-  classLevel   ClassLevel
+  classLevel   ClassLevel?
   schoolName   String?
   guardianName String?
   guardianPhone String?

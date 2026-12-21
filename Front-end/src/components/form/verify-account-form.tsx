@@ -14,6 +14,7 @@ export default function VerifyAccountForm({
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
+  const [loginHref, setLoginHref] = useState("/login");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,6 +31,10 @@ export default function VerifyAccountForm({
           otp: formData.get("otp"),
         },
       });
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      if (redirect) {
+        setLoginHref(`/login?redirect=${encodeURIComponent(redirect)}`);
+      }
       setIsVerified(true);
     } catch (error) {
       setErrorMessage(
@@ -47,7 +52,7 @@ export default function VerifyAccountForm({
           {t("Account verified. You can now log in.")}
         </p>
         <Link
-          href="/login"
+          href={loginHref}
           className="mt-5 inline-flex rounded-xl bg-violet-500 px-5 py-3 font-semibold text-white hover:bg-violet-400"
         >
           {t("Continue to login")}

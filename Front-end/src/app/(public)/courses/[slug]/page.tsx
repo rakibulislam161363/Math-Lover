@@ -1,6 +1,8 @@
 import { Suspense } from "react";
-import { CourseDetails } from "@/components/public/catalog-pages";
-import LocalizedLoading from "@/components/ui/localized-loading";
+import {
+  CourseDetails,
+  CourseDetailsLoading,
+} from "@/components/public/catalog-pages";
 
 export default function CourseDetailsPage({
   params,
@@ -8,7 +10,7 @@ export default function CourseDetailsPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense fallback={<LocalizedLoading message="Loading course details..." />}>
+    <Suspense fallback={<CourseDetailsLoading />}>
       <ResolvedCourseDetails params={params} />
     </Suspense>
   );

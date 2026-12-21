@@ -4,11 +4,7 @@ import { HttpError } from "../../utils/httpError";
 import { EnrollmentUpdateInput } from "./enrollment.interface";
 
 export const createEnrollment = async (studentId: string, batchId: string) => {
-  const [profile, batch, existingEnrollment] = await Promise.all([
-    prisma.studentProfile.findUnique({
-      where: { userId: studentId },
-      select: { classLevel: true },
-    }),
+  const [batch, existingEnrollment] = await Promise.all([
     prisma.batch.findUnique({
       where: { id: batchId },
       select: {
@@ -16,7 +12,7 @@ export const createEnrollment = async (studentId: string, batchId: string) => {
         enrollmentOpen: true,
         capacity: true,
         endDate: true,
-        course: { select: { classLevel: true, isPublished: true } },
+        course: { select: { isPublished: true } },
       },
     }),
     prisma.enrollment.findUnique({
@@ -25,23 +21,16 @@ export const createEnrollment = async (studentId: string, batchId: string) => {
     }),
   ]);
 
-  if (!profile) {
-    throw new HttpError(
-      httpStatus.BAD_REQUEST,
-      "Complete your student profile before enrolling.",
-    );
-  }
   if (
     !batch ||
     batch.status !== "ACTIVE" ||
     !batch.enrollmentOpen ||
     (batch.endDate !== null && batch.endDate <= new Date()) ||
-    !batch.course.isPublished ||
-    batch.course.classLevel !== profile.classLevel
+    !batch.course.isPublished
   ) {
     throw new HttpError(
       httpStatus.BAD_REQUEST,
-      "This batch is not available for your selected class.",
+      "This batch is not available for enrollment.",
     );
   }
   if (existingEnrollment) {

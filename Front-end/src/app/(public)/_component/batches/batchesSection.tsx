@@ -97,7 +97,7 @@ function BatchCard({
         </div>
       </div>
       <Link
-        href={`/register?batchId=${encodeURIComponent(batch.id)}`}
+        href={`/checkout/${encodeURIComponent(batch.id)}`}
         className="inline-flex shrink-0 items-center gap-1 self-end rounded-full bg-blue-600 px-2.5 py-1.5 text-[9px] font-semibold text-white transition-colors hover:bg-blue-500 sm:self-center sm:px-3 sm:text-[10px]"
       >
         {t("Enroll Now")}

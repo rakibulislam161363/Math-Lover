@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpen,
-  CalendarDays,
   Info,
   LogIn,
   UserPlus,
@@ -34,13 +33,6 @@ const featureLinks = [
     description: "Explore lessons by class",
     icon: BookOpen,
     tone: "bg-emerald-950/80 text-emerald-300",
-  },
-  {
-    href: "/batches",
-    label: "Batches",
-    description: "See schedules and open seats",
-    icon: CalendarDays,
-    tone: "bg-indigo-950/80 text-violet-300",
   },
 ];
 
@@ -194,11 +186,6 @@ export default function Navbar() {
               <NavigationMenuItem>
                 <MenuLink href="/courses" active={isActivePath(pathname, "/courses")}>
                   {t("Courses")}
-                </MenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <MenuLink href="/batches" active={isActivePath(pathname, "/batches")}>
-                  {t("Batches")}
                 </MenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>

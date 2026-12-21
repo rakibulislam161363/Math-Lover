@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLogin } from "@/hooks";
 import { useLanguage } from "@/providers/language.provider";
 import { toast } from "@/components/ui/toast";
@@ -39,6 +40,7 @@ function getLoginErrorMessage(error: unknown): string {
 export default function LoginForm() {
   const { t } = useLanguage();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { mutateAsync: login, isPending } = useLogin();
   const [errorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -59,7 +61,17 @@ export default function LoginForm() {
         description: t("Welcome back"),
         type: "success",
       });
-      router.push("/dashboard");
+      await queryClient.invalidateQueries({ queryKey: ["user"] });
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      let destination = "/dashboard";
+      if (
+        redirect?.startsWith("/") &&
+        !redirect.startsWith("//") &&
+        !redirect.includes("\\")
+      ) {
+        destination = redirect;
+      }
+      router.push(destination);
     } catch (error) {
       const message = getLoginErrorMessage(error);
       setErrorMessage(message);

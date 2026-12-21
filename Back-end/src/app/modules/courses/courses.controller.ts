@@ -42,7 +42,6 @@ const requireUser = (req: Request) => {
 const listCourses = respond("Courses retrieved successfully.", (req) => {
   const user = requireUser(req);
   return coursesService.listCourses(
-    user.id,
     user.role,
     typeof req.query.classLevel === "string"
       ? (req.query.classLevel as ClassLevel)
@@ -81,7 +80,6 @@ const getCourse = respond("Course retrieved successfully.", async (req) => {
   const user = requireUser(req);
   const course = await coursesService.getCourse(
     param(req, "slug"),
-    user.id,
     user.role,
   );
   if (!course) throw new HttpError(httpStatus.NOT_FOUND, "Course not found.");
@@ -98,7 +96,6 @@ const listBatches = respond("Batches retrieved successfully.", (req) => {
   const user = requireUser(req);
   return coursesService.listBatches(
     typeof req.query.courseId === "string" ? req.query.courseId : undefined,
-    user.id,
     user.role,
   );
 });
