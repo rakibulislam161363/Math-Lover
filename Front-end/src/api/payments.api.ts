@@ -7,6 +7,7 @@ type ApiResponse<T> = {
 export type Invoice = {
   id: string;
   billingMonth: string;
+  dueDate?: string;
   amount: string | number;
   status: string;
 };

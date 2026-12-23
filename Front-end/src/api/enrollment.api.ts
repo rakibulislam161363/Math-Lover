@@ -8,6 +8,25 @@ export type Enrollment = {
   id: string;
   batchId: string;
   status: string;
+  liveAccessEnabled: boolean;
+  recordedAccessUntil: string | null;
+  enrolledAt: string;
+  startedAt: string | null;
+  batch: {
+    id: string;
+    title: string;
+    monthlyFee: string | number;
+    status: string;
+    startDate: string | null;
+    endDate: string | null;
+    course: {
+      id: string;
+      title: string;
+      slug: string;
+      classLevel: string;
+      thumbnailUrl: string | null;
+    };
+  };
 };
 
 export function getMyEnrollments() {

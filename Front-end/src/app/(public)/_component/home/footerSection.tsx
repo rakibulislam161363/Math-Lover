@@ -28,14 +28,6 @@ function TelegramMark() {
   );
 }
 
-function XMark() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-current">
-      <path d="M18.9 1.2h3.7l-8.1 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.5h2L6.5 3.2h-2l13.1 17.5Z" />
-    </svg>
-  );
-}
-
 const socialLinks = [
   {
     href: "https://www.youtube.com/channel/UCm6f8bPJGeTy81RRevZJGtQ",
@@ -54,12 +46,6 @@ const socialLinks = [
     label: "Math Lover on Telegram",
     Icon: TelegramMark,
     style: "bg-[#229ed9] shadow-[0_4px_14px_rgba(34,158,217,0.22)]",
-  },
-  {
-    href: "https://x.com/rakib161363",
-    label: "Math Lover on X",
-    Icon: XMark,
-    style: "border border-white/15 bg-black",
   },
 ];
 

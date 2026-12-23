@@ -1,15 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Bell,
   BookOpen,
-  Compass,
+  ClipboardCheck,
+  CircleDollarSign,
   GraduationCap,
+  FolderOpen,
+  FileText,
   LayoutDashboard,
+  Megaphone,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PlayCircle,
+  Search,
   Settings,
+  Video,
   UserRound,
   X,
 } from "lucide-react";
@@ -17,12 +28,24 @@ import AccountMenu from "@/components/ui/account-menu";
 import { buttonVariants } from "@/components/ui/button";
 import { useGetMe } from "@/hooks/auth.hook";
 import { useLanguage } from "@/providers/language.provider";
+import {
+  getMyNotifications,
+  markNotificationRead,
+} from "@/api/notifications.api";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/courses", label: "My courses", icon: BookOpen },
-  { href: "/batches", label: "Explore batches", icon: Compass },
-  { href: "/profile", label: "My Profile", icon: UserRound },
+  { href: "/dashboard#live-class", label: "Live Classes", icon: Video },
+  { href: "/dashboard#learning-progress", label: "Recorded Classes", icon: PlayCircle },
+  { href: "/dashboard#learning-progress", label: "Quizzes", icon: ClipboardCheck },
+  { href: "/dashboard/courses", label: "Assignments", icon: FileText },
+  { href: "/dashboard/courses", label: "Materials", icon: FolderOpen },
+  { href: "/dashboard#payment-summary", label: "Payments", icon: CircleDollarSign },
+  { href: "/dashboard#notices", label: "Invoices", icon: FileText },
+  { href: "/dashboard#notices", label: "Notices", icon: Megaphone },
+  { href: "/dashboard#notifications", label: "Notifications", icon: Bell },
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings/security", label: "Settings", icon: Settings },
 ];
 
@@ -45,7 +68,7 @@ function StudentSidebar({
     .toUpperCase();
 
   return (
-    <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-white/10 bg-[#071426] px-4 py-5">
+    <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-[#1E3A8A]/50 bg-[#050D20] px-4 py-5">
       <Link
         href="/"
         onClick={onNavigate}
@@ -78,14 +101,15 @@ function StudentSidebar({
       <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
         {t("Workspace")}
       </p>
-      <nav aria-label={t("Student navigation")} className="flex flex-col gap-1">
+      <nav aria-label={t("Student navigation")} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-3">
         {navigation.map(({ href, label, icon: Icon }) => {
+          const route = href.split("#")[0];
           const isActive =
-            pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+            pathname === route || (route !== "/dashboard" && pathname.startsWith(`${route}/`));
 
           return (
             <Link
-              key={href}
+              key={label}
               href={href}
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
@@ -161,12 +185,43 @@ export default function StudentLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const { t } = useLanguage();
   const pathname = usePathname();
+  const router = useRouter();
   const { data, isPending, isError } = useGetMe();
   const user = data?.data.user;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
+  const [search, setSearch] = useState("");
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (user && user.role !== "STUDENT") {
+      router.replace("/");
+    }
+  }, [router, user]);
+
+  const notificationsQuery = useQuery({
+    queryKey: ["notifications"],
+    queryFn: getMyNotifications,
+    enabled: Boolean(user),
+    retry: false,
+  });
+  const notifications = notificationsQuery.data ?? [];
+  const unreadCount = notifications.filter((item) => !item.readAt).length;
+  const readMutation = useMutation({
+    mutationFn: markNotificationRead,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = search.trim();
+    router.push(query ? `/dashboard/courses?search=${encodeURIComponent(query)}` : "/dashboard/courses");
+  }
 
   return (
-    <div className="min-h-screen bg-[#030b18] text-white lg:flex">
+    <div className="min-h-screen bg-[#030712] text-[#F8FAFC] lg:flex">
       {isSidebarOpen && (
         <button
           type="button"
@@ -176,7 +231,10 @@ export default function StudentLayout({
         />
       )}
       <div
-        className={`fixed inset-y-0 left-0 z-50 h-screen transition-transform duration-200 lg:sticky lg:top-0 lg:z-20 lg:translate-x-0 ${
+        id="student-sidebar"
+        className={`fixed inset-y-0 left-0 z-50 h-screen transition-transform duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-200 ${
+          isDesktopSidebarOpen ? "lg:w-[272px]" : "lg:w-0"
+        } ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -197,7 +255,7 @@ export default function StudentLayout({
       </div>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-[#030b18]/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-[#1E3A8A]/50 bg-[#030712]/92 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-7">
             <button
               type="button"
@@ -208,13 +266,80 @@ export default function StudentLayout({
             >
               <Menu aria-hidden="true" className="size-5" />
             </button>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">{t("Student workspace")}</p>
-              <p className="hidden text-xs text-slate-500 sm:block">
-                {t("Learn · Practice · Excel")}
-              </p>
-            </div>
-            <StudentLanguageSwitcher />
+            <button
+              type="button"
+              aria-label={t(isDesktopSidebarOpen ? "Collapse navigation" : "Expand navigation")}
+              aria-expanded={isDesktopSidebarOpen}
+              aria-controls="student-sidebar"
+              onClick={() => setIsDesktopSidebarOpen((open) => !open)}
+              className="hidden size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-blue-400/40 hover:bg-white/10 lg:flex"
+            >
+              {isDesktopSidebarOpen ? (
+                <PanelLeftClose aria-hidden="true" className="size-[18px]" />
+              ) : (
+                <PanelLeftOpen aria-hidden="true" className="size-[18px]" />
+              )}
+            </button>
+            <form onSubmit={handleSearch} className="hidden min-w-0 max-w-md flex-1 sm:block">
+              <label className="relative block">
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t("Search courses...")}
+                  className="h-10 w-full rounded-xl border border-[#1E3A8A]/60 bg-[#0B1730] pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-400/70 focus:ring-2 focus:ring-blue-500/15"
+                />
+              </label>
+            </form>
+            <div className="ml-auto flex items-center gap-2">
+              <StudentLanguageSwitcher />
+              <details id="notifications" className="group relative">
+                <summary
+                  aria-label={t("Notifications")}
+                  className="relative flex size-9 cursor-pointer list-none items-center justify-center rounded-full border border-[#1E3A8A]/60 bg-[#0B1730] text-slate-200 transition hover:border-blue-400/60 hover:text-white [&::-webkit-details-marker]:hidden"
+                >
+                  <Bell aria-hidden="true" className="size-[17px]" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                </summary>
+                <div className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#1E3A8A]/70 bg-[#0B1730] shadow-2xl">
+                  <div className="border-b border-white/[0.08] px-4 py-3">
+                    <p className="text-sm font-semibold">{t("Notifications")}</p>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto p-2">
+                    {notificationsQuery.isPending ? (
+                      <div className="space-y-2 p-2">
+                        <span className="block h-12 animate-pulse rounded-xl bg-white/[0.06]" />
+                        <span className="block h-12 animate-pulse rounded-xl bg-white/[0.06]" />
+                      </div>
+                    ) : notifications.length ? (
+                      notifications.slice(0, 8).map((notification) => (
+                        <button
+                          key={notification.id}
+                          type="button"
+                          onClick={() => {
+                            if (!notification.readAt) readMutation.mutate(notification.id);
+                          }}
+                          className="w-full rounded-xl border border-transparent px-3 py-2.5 text-left transition hover:border-blue-400/20 hover:bg-blue-400/[0.06]"
+                        >
+                          <div className="flex gap-2">
+                            {!notification.readAt && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cyan-400" />}
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium text-slate-100">{notification.title}</p>
+                              <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-400">{notification.message}</p>
+                            </div>
+                          </div>
+                        </button>
+                      ))
+                    ) : (
+                      <p className="px-3 py-5 text-center text-xs text-slate-400">{t("No notifications yet.")}</p>
+                    )}
+                  </div>
+                </div>
+              </details>
             {isPending ? (
               <span
                 role="status"
@@ -234,6 +359,7 @@ export default function StudentLayout({
             ) : (
               <AccountMenu user={user} />
             )}
+            </div>
           </div>
         </header>
         <main className="min-h-[calc(100vh-4rem)]">{children}</main>
