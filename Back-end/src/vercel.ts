@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import app from "../src/app";
-import { prisma } from "../src/app/lib/prisma";
-import { redisClient } from "../src/app/lib/redis";
-import { transporter } from "../src/app/lib/nodemailer";
+import app from "./app";
+import { prisma } from "./app/lib/prisma";
+import { redisClient } from "./app/lib/redis";
+import { transporter } from "./app/lib/nodemailer";
 
 let initialization: Promise<void> | undefined;
 

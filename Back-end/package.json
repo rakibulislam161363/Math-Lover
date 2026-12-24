@@ -8,6 +8,7 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.1"
   },
@@ -47,7 +48,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsup src/server.ts --format esm --out-dir dist --clean",
+    "build": "tsup src/server.ts src/vercel.ts --format esm --out-dir dist --clean",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
     "postinstall": "prisma generate && (prisma skills sync || exit 0)"

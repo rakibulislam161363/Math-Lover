@@ -30,11 +30,11 @@ function subscribe(listener: () => void) {
 }
 
 function getLanguageSnapshot(): Language {
-  return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "bn";
+  return window.localStorage.getItem(STORAGE_KEY) === "bn" ? "bn" : "en";
 }
 
 function getServerLanguageSnapshot(): Language {
-  return "bn";
+  return "en";
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
