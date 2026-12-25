@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { LoaderCircle } from "lucide-react";
+import { Check, Copy, LoaderCircle } from "lucide-react";
 import {
   createEnrollment,
   createInvoice,
@@ -168,6 +168,9 @@ export default function BatchCheckout({ batchId }: { batchId: string }) {
   const [paymentError, setPaymentError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentSubmitted, setPaymentSubmitted] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"copied" | "error" | null>(
+    null,
+  );
   const [retryCount, setRetryCount] = useState(0);
   const checkoutRequest = useRef<{
     key: string;
@@ -290,6 +293,15 @@ export default function BatchCheckout({ batchId }: { batchId: string }) {
     }
   }
 
+  async function handleCopyPaymentNumber(number: string) {
+    try {
+      await navigator.clipboard.writeText(number);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
+  }
+
   if (!isMounted) {
     return <CheckoutLoading message="Loading checkout..." />;
   }
@@ -353,6 +365,7 @@ export default function BatchCheckout({ batchId }: { batchId: string }) {
   }
 
   const invoicePaid = details.invoice.status === "PAID";
+  const paymentNumber = details.instructions.praNumber;
   const canSubmitPayment =
     details.instructions.configured &&
     !invoicePaid &&
@@ -396,14 +409,44 @@ export default function BatchCheckout({ batchId }: { batchId: string }) {
 
         <section className="rounded-2xl border border-[#183c72] bg-[#061126]/90 p-5 sm:p-6">
           <h2 className="text-lg font-bold text-white">{t("Pay with bKash")}</h2>
-          {details.instructions.configured && details.instructions.praNumber ? (
+          {details.instructions.configured && paymentNumber ? (
             <>
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 {t("Send the payment to this bKash number.")}
               </p>
-              <p className="mt-2 rounded-xl border border-pink-400/20 bg-pink-400/5 px-4 py-3 text-center text-lg font-bold tracking-wide text-pink-200">
-                {details.instructions.praNumber}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-pink-400/20 bg-pink-400/5 px-4 py-3">
+                <p className="text-lg font-bold tracking-wide text-pink-200">
+                  {paymentNumber}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleCopyPaymentNumber(paymentNumber)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-pink-300/20 px-3 py-2 text-sm font-semibold text-pink-100 transition hover:bg-pink-300/10"
+                >
+                  {copyStatus === "copied" ? (
+                    <Check aria-hidden="true" className="h-4 w-4" />
+                  ) : (
+                    <Copy aria-hidden="true" className="h-4 w-4" />
+                  )}
+                  {t(copyStatus === "copied" ? "Copied!" : "Copy number")}
+                </button>
+                {copyStatus && (
+                  <p
+                    role="status"
+                    className={`w-full text-xs ${
+                      copyStatus === "error"
+                        ? "text-rose-200"
+                        : "text-emerald-200"
+                    }`}
+                  >
+                    {t(
+                      copyStatus === "copied"
+                        ? "Copied!"
+                        : "Could not copy. Please copy the number manually.",
+                    )}
+                  </p>
+                )}
+              </div>
               {details.instructions.qrCodeUrl && (
                 <a
                   href={details.instructions.qrCodeUrl}
