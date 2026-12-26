@@ -48,8 +48,8 @@ export default function DashboardContinueLearning({
   const progress = learningProgress ?? 0;
 
   return (
-    <section className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)]">
-      <article className="rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 sm:px-5">
+    <section id="recorded-classes" className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)]">
+      <article className="rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 transition hover:border-cyan-400/25 sm:px-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-300">
@@ -106,7 +106,7 @@ export default function DashboardContinueLearning({
               </div>
               <Link
                 href="/dashboard/courses"
-                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white"
+                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white transition hover:from-blue-500 hover:to-cyan-400"
               >
                 <Play aria-hidden="true" className="size-3.5 fill-current" /> Continue Learning
               </Link>
@@ -124,7 +124,7 @@ export default function DashboardContinueLearning({
         )}
       </article>
 
-      <article id="live-class" className="rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 sm:px-5">
+      <article id="live-class" className="rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 transition hover:border-cyan-400/25 sm:px-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-300">
@@ -132,7 +132,7 @@ export default function DashboardContinueLearning({
             </span>
             <h2 className="text-sm font-bold text-white">Upcoming Live Classes</h2>
           </div>
-          <Link href="/dashboard#live-class" className="flex items-center gap-1 text-xs font-semibold text-blue-300 hover:text-cyan-300">
+          <Link href="/dashboard/live-classes" className="flex items-center gap-1 text-xs font-semibold text-blue-300 hover:text-cyan-300">
             View Schedule <span aria-hidden="true">→</span>
           </Link>
         </div>

@@ -17,6 +17,9 @@ import {
 
 const router = Router();
 const adminOnly = auth(UserRole.ADMIN);
+const studentOnly = auth(UserRole.STUDENT);
+
+router.get("/student/live-classes", studentOnly, liveClassesController.listStudentLiveClasses);
 
 router.get(
   "/batches/:batchId/schedules",

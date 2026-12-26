@@ -36,13 +36,13 @@ import {
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/courses", label: "My courses", icon: BookOpen },
-  { href: "/dashboard#live-class", label: "Live Classes", icon: Video },
-  { href: "/dashboard#learning-progress", label: "Recorded Classes", icon: PlayCircle },
-  { href: "/dashboard#learning-progress", label: "Quizzes", icon: ClipboardCheck },
-  { href: "/dashboard/courses", label: "Assignments", icon: FileText },
-  { href: "/dashboard/courses", label: "Materials", icon: FolderOpen },
+  { href: "/dashboard/live-classes", label: "Live Classes", icon: Video },
+  { href: "/dashboard#recorded-classes", label: "Recorded Classes", icon: PlayCircle },
+  { href: "/dashboard#quizzes", label: "Quizzes", icon: ClipboardCheck },
+  { href: "/dashboard/courses?view=assignments", label: "Assignments", icon: FileText },
+  { href: "/dashboard/courses?view=materials", label: "Materials", icon: FolderOpen },
   { href: "/dashboard#payment-summary", label: "Payments", icon: CircleDollarSign },
-  { href: "/dashboard#notices", label: "Invoices", icon: FileText },
+  { href: "/dashboard/courses?view=invoices", label: "Invoices", icon: FileText },
   { href: "/dashboard#notices", label: "Notices", icon: Megaphone },
   { href: "/dashboard#notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "Profile", icon: UserRound },
@@ -57,6 +57,8 @@ function StudentSidebar({
   onNavigate: () => void;
 }) {
   const { t } = useLanguage();
+  const [hash, setHash] = useState("");
+  const [queryString, setQueryString] = useState("");
   const { data, isPending } = useGetMe();
   const user = data?.data.user;
   const initials = user?.fullName
@@ -66,6 +68,22 @@ function StudentSidebar({
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+
+  useEffect(() => {
+    const updateLocation = () => {
+      setHash(window.location.hash);
+      setQueryString(window.location.search);
+    };
+    updateLocation();
+    window.addEventListener("hashchange", updateLocation);
+    window.addEventListener("popstate", updateLocation);
+    return () => {
+      window.removeEventListener("hashchange", updateLocation);
+      window.removeEventListener("popstate", updateLocation);
+    };
+  }, [pathname]);
+
+  const locationSearchParams = new URLSearchParams(queryString);
 
   return (
     <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-[#1E3A8A]/50 bg-[#050D20] px-4 py-5">
@@ -103,9 +121,24 @@ function StudentSidebar({
       </p>
       <nav aria-label={t("Student navigation")} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-3">
         {navigation.map(({ href, label, icon: Icon }) => {
-          const route = href.split("#")[0];
-          const isActive =
-            pathname === route || (route !== "/dashboard" && pathname.startsWith(`${route}/`));
+          const [routeAndQuery, targetHash = ""] = href.split("#");
+          const [route, query] = routeAndQuery.split("?");
+          let isActive = false;
+
+          if (pathname === "/dashboard") {
+            if (targetHash) {
+              isActive = hash === `#${targetHash}`;
+            } else {
+              isActive = !hash;
+            }
+          } else if (pathname === route) {
+            if (query) {
+              const view = new URLSearchParams(query).get("view");
+              isActive = locationSearchParams.get("view") === view;
+            } else if (!routeAndQuery.includes("?")) {
+              isActive = !locationSearchParams.get("view");
+            }
+          }
 
           return (
             <Link
@@ -115,10 +148,10 @@ function StudentSidebar({
               aria-current={isActive ? "page" : undefined}
               className={buttonVariants({
                 variant: "ghost",
-                className: `h-11 w-full justify-start gap-3 rounded-xl px-3 text-sm ${
+                className: `h-11 w-full justify-start gap-3 rounded-xl border px-3 text-sm ${
                   isActive
-                    ? "bg-blue-500/15 text-blue-200 hover:bg-blue-500/20 hover:text-blue-100"
-                    : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                    ? "border-blue-400/35 bg-blue-500/20 text-blue-100 shadow-[inset_3px_0_0_rgba(96,165,250,0.9)] hover:border-blue-400/45 hover:bg-blue-500/25 hover:text-blue-100"
+                    : "border-transparent text-slate-300 hover:border-cyan-400/20 hover:bg-cyan-400/[0.09] hover:text-cyan-100"
                 }`,
               })}
             >
@@ -161,7 +194,7 @@ function StudentLanguageSwitcher() {
         aria-pressed={language === "en"}
         onClick={() => setLanguage("en")}
         className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
-          language === "en" ? "bg-blue-500 text-white" : "text-slate-400 hover:text-white"
+          language === "en" ? "bg-blue-500 text-white" : "text-slate-400 hover:text-cyan-200"
         }`}
       >
         EN
@@ -171,7 +204,7 @@ function StudentLanguageSwitcher() {
         aria-pressed={language === "bn"}
         onClick={() => setLanguage("bn")}
         className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
-          language === "bn" ? "bg-blue-500 text-white" : "text-slate-400 hover:text-white"
+          language === "bn" ? "bg-blue-500 text-white" : "text-slate-400 hover:text-cyan-200"
         }`}
       >
         বাংলা
@@ -247,7 +280,7 @@ export default function StudentLayout({
             type="button"
             aria-label={t("Close navigation")}
             onClick={() => setIsSidebarOpen(false)}
-            className="absolute right-3 top-4 flex size-9 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 lg:hidden"
+            className="absolute right-3 top-4 flex size-9 items-center justify-center rounded-lg text-slate-300 hover:bg-cyan-400/10 hover:text-cyan-100 lg:hidden"
           >
             <X aria-hidden="true" className="size-5" />
           </button>
@@ -262,7 +295,7 @@ export default function StudentLayout({
               aria-label={t("Open navigation")}
               aria-expanded={isSidebarOpen}
               onClick={() => setIsSidebarOpen(true)}
-              className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:bg-white/10 lg:hidden"
+              className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-100 lg:hidden"
             >
               <Menu aria-hidden="true" className="size-5" />
             </button>
@@ -272,7 +305,7 @@ export default function StudentLayout({
               aria-expanded={isDesktopSidebarOpen}
               aria-controls="student-sidebar"
               onClick={() => setIsDesktopSidebarOpen((open) => !open)}
-              className="hidden size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-blue-400/40 hover:bg-white/10 lg:flex"
+              className="hidden size-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-cyan-100 lg:flex"
             >
               {isDesktopSidebarOpen ? (
                 <PanelLeftClose aria-hidden="true" className="size-[18px]" />
@@ -296,7 +329,7 @@ export default function StudentLayout({
               <details id="notifications" className="group relative">
                 <summary
                   aria-label={t("Notifications")}
-                  className="relative flex size-9 cursor-pointer list-none items-center justify-center rounded-full border border-[#1E3A8A]/60 bg-[#0B1730] text-slate-200 transition hover:border-blue-400/60 hover:text-white [&::-webkit-details-marker]:hidden"
+                  className="relative flex size-9 cursor-pointer list-none items-center justify-center rounded-full border border-[#1E3A8A]/60 bg-[#0B1730] text-slate-200 transition hover:border-cyan-400/40 hover:bg-cyan-400/[0.08] hover:text-cyan-100 [&::-webkit-details-marker]:hidden"
                 >
                   <Bell aria-hidden="true" className="size-[17px]" />
                   {unreadCount > 0 && (
@@ -351,7 +384,7 @@ export default function StudentLayout({
                 href="/login"
                 className={buttonVariants({
                   variant: "outline",
-                  className: "h-9 rounded-xl border-white/15 text-slate-100 hover:bg-white/10",
+                  className: "h-9 rounded-xl border-cyan-400/20 text-cyan-100 hover:border-cyan-400/40 hover:bg-cyan-400/10",
                 })}
               >
                 {t("Sign in")}

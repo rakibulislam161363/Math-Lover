@@ -29,6 +29,46 @@ export type StudentPayment = {
   }[];
 };
 
+export type AdminPayment = {
+  id: string;
+  amount: string | number;
+  currency: string;
+  status: string;
+  senderNumber: string | null;
+  transactionId: string | null;
+  createdAt: string;
+  validatedAt: string | null;
+  student: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+  };
+  enrollment: {
+    id: string;
+    batch: {
+      id: string;
+      title: string;
+      course: { title: string };
+    };
+  };
+  allocations: {
+    invoice: {
+      id: string;
+      billingMonth: string;
+      amount: string | number;
+      status: string;
+    };
+  }[];
+  verifications: {
+    id: string;
+    decision: "APPROVED" | "REJECTED";
+    reason: string | null;
+    createdAt: string;
+    admin: { id: string; fullName: string };
+  }[];
+};
+
 export function getInvoices(enrollmentId: string) {
   return apiClient<ApiResponse<Invoice[]>>(
     `/api/enrollments/${encodeURIComponent(enrollmentId)}/invoices`,
@@ -66,4 +106,33 @@ export function submitPayment(input: {
     method: "POST",
     body: input,
   }).then((response) => response.data);
+}
+
+export function getPendingAdminPayments() {
+  return apiClient<ApiResponse<AdminPayment[]>>("/api/payments/admin/pending").then(
+    (response) => response.data,
+  );
+}
+
+export function getAdminPaymentHistory() {
+  return apiClient<ApiResponse<AdminPayment[]>>("/api/payments/admin/history").then(
+    (response) => response.data,
+  );
+}
+
+export function decideAdminPayment(input: {
+  paymentId: string;
+  decision: "APPROVED" | "REJECTED";
+  reason?: string;
+}) {
+  return apiClient<ApiResponse<AdminPayment>>(
+    `/api/payments/admin/${encodeURIComponent(input.paymentId)}/decision`,
+    {
+      method: "PATCH",
+      body: {
+        decision: input.decision,
+        reason: input.reason,
+      },
+    },
+  ).then((response) => response.data);
 }

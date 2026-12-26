@@ -14,7 +14,7 @@ import {
 import DashboardHero from "@/app/(student)/_component/dashboard/dashboardHero";
 import { getMyEnrollments } from "@/api/enrollment.api";
 import { getInvoices, getMyPayments, type Invoice, type StudentPayment } from "@/api/payments.api";
-import { getBatchSessions, getSessionJoinLink, type LiveSession } from "@/api/live-classes.api";
+import { getSessionJoinLink, getStudentLiveClasses, type LiveSession } from "@/api/live-classes.api";
 import { getMyQuizAttempts } from "@/api/quizzes.api";
 import { getMyNotifications } from "@/api/notifications.api";
 import { useGetMe } from "@/hooks/auth.hook";
@@ -52,14 +52,10 @@ export default function StudentDashboardPage() {
 
   const enrollments = enrollmentsQuery.data ?? [];
   const activeEnrollments = enrollments.filter((item) => item.status === "ACTIVE");
-  const sessionQueries = useQueries({
-    queries: activeEnrollments
-      .filter((item) => item.liveAccessEnabled)
-      .map((item) => ({
-        queryKey: ["batch-sessions", item.batchId],
-        queryFn: () => getBatchSessions(item.batchId),
-        retry: false,
-      })),
+  const liveClassesQuery = useQuery({
+    queryKey: ["student-live-classes"],
+    queryFn: getStudentLiveClasses,
+    retry: false,
   });
   const invoiceQueries = useQueries({
     queries: enrollments.map((item) => ({
@@ -69,8 +65,7 @@ export default function StudentDashboardPage() {
     })),
   });
 
-  const upcomingSession = sessionQueries
-    .flatMap((query) => query.data ?? [])
+  const upcomingSession = (liveClassesQuery.data ?? [])
     .filter((session) => session.status !== "CANCELLED" && session.status !== "COMPLETED")
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0];
   const sessionEnrollment = upcomingSession
@@ -90,8 +85,7 @@ export default function StudentDashboardPage() {
       new Date(b.dueDate ?? b.billingMonth).getTime(),
     );
   const payments = paymentsQuery.data ?? [] as StudentPayment[];
-  const upcomingSessions = sessionQueries
-    .flatMap((query) => query.data ?? [])
+  const upcomingSessions = (liveClassesQuery.data ?? [])
     .filter((session) =>
       session.status !== "CANCELLED" &&
       session.status !== "COMPLETED"
@@ -118,7 +112,7 @@ export default function StudentDashboardPage() {
 
   const quickLinks = [
     { href: "/batches", label: "Browse Courses", icon: GraduationCap },
-    { href: "/dashboard#live-class", label: "Live Classes", icon: Video },
+    { href: "/dashboard/live-classes", label: "Live Classes", icon: Video },
     { href: "/dashboard#learning-progress", label: "Recorded Classes", icon: PlayCircle },
     { href: "/dashboard#learning-progress", label: "Quizzes", icon: Trophy },
     { href: "/dashboard#payment-summary", label: "Payments", icon: CreditCard },
@@ -140,7 +134,7 @@ export default function StudentDashboardPage() {
         pendingTasks={pendingTasks}
         learningProgress={learningProgress}
         coursesPending={enrollmentsQuery.isPending}
-        sessionsPending={enrollmentsQuery.isPending || sessionQueries.some((query) => query.isPending)}
+        sessionsPending={enrollmentsQuery.isPending || liveClassesQuery.isPending}
         tasksPending={quizQuery.isPending || invoiceQueries.some((query) => query.isPending)}
         progressPending={quizQuery.isPending}
       />
@@ -152,7 +146,7 @@ export default function StudentDashboardPage() {
         sessionEnrollment={sessionEnrollment}
         learningProgress={learningProgress}
         enrollmentPending={enrollmentsQuery.isPending}
-        sessionPending={sessionQueries.some((query) => query.isPending)}
+        sessionPending={liveClassesQuery.isPending}
         onJoin={(session) => void joinClass(session)}
       />
 
@@ -172,9 +166,9 @@ export default function StudentDashboardPage() {
         <h2 className="font-semibold">Quick Links</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {quickLinks.map(({ href, label, icon: Icon }) => (
-            <Link key={label} href={href} className="group flex min-h-24 flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#111C33] p-3 text-center transition hover:-translate-y-0.5 hover:border-blue-400/40 hover:bg-blue-500/[0.08]">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-blue-500/10 text-cyan-300"><Icon className="size-4" /></span>
-              <span className="mt-2 text-xs font-medium text-slate-200">{label}</span>
+            <Link key={label} href={href} className="group flex min-h-24 flex-col items-center justify-center rounded-xl border border-blue-400/10 bg-[#111C33] p-3 text-center transition hover:-translate-y-0.5 hover:border-cyan-400/35 hover:bg-cyan-400/[0.10]">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-blue-500/10 text-cyan-300 transition group-hover:bg-cyan-400/15 group-hover:text-cyan-200"><Icon className="size-4" /></span>
+              <span className="mt-2 text-xs font-medium text-slate-300 transition group-hover:text-cyan-100">{label}</span>
             </Link>
           ))}
         </div>

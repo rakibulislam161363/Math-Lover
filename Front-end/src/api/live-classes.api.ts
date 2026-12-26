@@ -16,6 +16,20 @@ export type LiveSession = {
   status: string;
 };
 
+export type StudentLiveSession = LiveSession & {
+  batch: {
+    id: string;
+    title: string;
+    course: {
+      id: string;
+      title: string;
+      slug: string;
+      classLevel: string;
+      thumbnailUrl: string | null;
+    };
+  };
+};
+
 export function getBatchSessions(batchId: string) {
   return apiClient<ApiResponse<LiveSession[]>>(
     `/api/batches/${encodeURIComponent(batchId)}/sessions`,
@@ -25,5 +39,11 @@ export function getBatchSessions(batchId: string) {
 export function getSessionJoinLink(sessionId: string) {
   return apiClient<ApiResponse<{ meetUrl: string }>>(
     `/api/sessions/${encodeURIComponent(sessionId)}/join`,
+  ).then((response) => response.data);
+}
+
+export function getStudentLiveClasses() {
+  return apiClient<ApiResponse<StudentLiveSession[]>>(
+    "/api/student/live-classes",
   ).then((response) => response.data);
 }

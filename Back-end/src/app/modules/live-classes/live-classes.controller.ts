@@ -43,6 +43,11 @@ const listSchedules = respond("Schedules retrieved successfully.", (req) =>
   liveClassesService.listSchedules(param(req, "batchId")),
 );
 
+const listStudentLiveClasses = respond(
+  "Student live classes retrieved successfully.",
+  (req) => liveClassesService.listStudentLiveClasses(requireUser(req).id),
+);
+
 const createSchedule = respond(
   "Schedule created successfully.",
   (req) =>
@@ -109,6 +114,7 @@ const markAttendance = respond("Attendance marked successfully.", (req) =>
 
 export const liveClassesController = {
   listSchedules,
+  listStudentLiveClasses,
   createSchedule,
   updateSchedule,
   listSessions,

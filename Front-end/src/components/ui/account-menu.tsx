@@ -77,37 +77,41 @@ export default function AccountMenu({ user }: { user: AuthenticatedUser }) {
           className="flex flex-col p-1.5"
         >
           <Link
-            href="/dashboard"
+            href={user.role === "ADMIN" ? "/admin/payments" : "/dashboard"}
             onClick={closeAccountMenu}
             className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
           >
             <LayoutDashboard aria-hidden="true" className="h-4 w-4" />
-            {t("Dashboard")}
+            {t(user.role === "ADMIN" ? "Admin Dashboard" : "Dashboard")}
           </Link>
-          <Link
-            href="/dashboard/courses"
-            onClick={closeAccountMenu}
-            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
-          >
-            <BookOpen aria-hidden="true" className="h-4 w-4" />
-            {t("My courses")}
-          </Link>
-          <Link
-            href="/profile"
-            onClick={closeAccountMenu}
-            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
-          >
-            <UserRound aria-hidden="true" className="h-4 w-4" />
-            {t("My Profile")}
-          </Link>
-          <Link
-            href="/settings/security"
-            onClick={closeAccountMenu}
-            className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
-          >
-            <Settings aria-hidden="true" className="h-4 w-4" />
-            {t("Settings")}
-          </Link>
+          {user.role !== "ADMIN" && (
+            <>
+              <Link
+                href="/dashboard/courses"
+                onClick={closeAccountMenu}
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
+              >
+                <BookOpen aria-hidden="true" className="h-4 w-4" />
+                {t("My courses")}
+              </Link>
+              <Link
+                href="/profile"
+                onClick={closeAccountMenu}
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
+              >
+                <UserRound aria-hidden="true" className="h-4 w-4" />
+                {t("My Profile")}
+              </Link>
+              <Link
+                href="/settings/security"
+                onClick={closeAccountMenu}
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
+              >
+                <Settings aria-hidden="true" className="h-4 w-4" />
+                {t("Settings")}
+              </Link>
+            </>
+          )}
           <button
             type="button"
             onClick={handleLogout}

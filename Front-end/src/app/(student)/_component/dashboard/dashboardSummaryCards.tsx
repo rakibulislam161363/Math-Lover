@@ -43,7 +43,7 @@ export default function DashboardSummaryCards({
 
   return (
     <section className="mt-5 grid grid-cols-1 gap-4">
-      <article className="rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 sm:px-5">
+      <article id="quizzes" className="rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 sm:px-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-sky-300">
@@ -69,13 +69,13 @@ export default function DashboardSummaryCards({
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Link
               href="/dashboard/courses"
-              className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-[#111C33] px-3 py-3 transition hover:border-blue-400/30"
+              className="group flex items-center gap-3 rounded-xl border border-blue-400/10 bg-[#111C33] px-3 py-3 transition hover:border-cyan-400/35 hover:bg-cyan-400/[0.08]"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-300">
                 <ListChecks aria-hidden="true" className="size-4" />
               </span>
               <div>
-                <p className="text-lg font-bold leading-none text-white">{String(pendingAssignments).padStart(2, "0")}</p>
+                <p className="text-lg font-bold leading-none text-slate-100 transition group-hover:text-cyan-100">{String(pendingAssignments).padStart(2, "0")}</p>
                 <p className="mt-1 text-[10px] text-slate-400">Pending Assignments</p>
                 <p className="mt-1 text-[10px] font-semibold text-blue-300">View Tasks →</p>
               </div>
@@ -83,13 +83,13 @@ export default function DashboardSummaryCards({
 
             <Link
               href="/dashboard#learning-progress"
-              className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-[#111C33] px-3 py-3 transition hover:border-violet-400/30"
+              className="group flex items-center gap-3 rounded-xl border border-blue-400/10 bg-[#111C33] px-3 py-3 transition hover:border-violet-400/35 hover:bg-violet-400/[0.09]"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">
                 <BrainCircuit aria-hidden="true" className="size-4" />
               </span>
               <div>
-                <p className="text-lg font-bold leading-none text-white">{String(availableQuizzes).padStart(2, "0")}</p>
+                <p className="text-lg font-bold leading-none text-slate-100 transition group-hover:text-violet-200">{String(availableQuizzes).padStart(2, "0")}</p>
                 <p className="mt-1 text-[10px] text-slate-400">Available Quizzes</p>
                 <p className="mt-1 text-[10px] font-semibold text-violet-300">Start Quiz →</p>
               </div>

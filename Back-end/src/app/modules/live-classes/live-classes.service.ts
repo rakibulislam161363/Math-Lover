@@ -17,6 +17,76 @@ export const listSchedules = (batchId: string) =>
     orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
   });
 
+export const listStudentLiveClasses = async (studentId: string) => {
+  const now = new Date();
+  const enrollments = await prisma.enrollment.findMany({
+    where: {
+      studentId,
+      status: "ACTIVE",
+      liveAccessEnabled: true,
+      OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+      batch: { status: "ACTIVE" },
+    },
+    include: {
+      batch: {
+        include: {
+          course: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+              classLevel: true,
+              thumbnailUrl: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: { enrolledAt: "desc" },
+  });
+
+  if (enrollments.length === 0) return [];
+
+  const sessions = await prisma.classSession.findMany({
+    where: {
+      batchId: { in: enrollments.map((enrollment) => enrollment.batchId) },
+    },
+    orderBy: { startsAt: "asc" },
+  });
+
+  const enrollmentByBatchId = new Map(
+    enrollments.map((enrollment) => [enrollment.batchId, enrollment]),
+  );
+
+  return sessions.map((session) => {
+    const enrollment = enrollmentByBatchId.get(session.batchId);
+    if (!enrollment) return null;
+
+    const joinAvailable =
+      session.status !== "CANCELLED" &&
+      session.status !== "COMPLETED" &&
+      Boolean(session.meetUrl) &&
+      now >= new Date(session.startsAt.getTime() - 10 * 60 * 1000) &&
+      now <= session.endsAt;
+
+    return {
+      id: session.id,
+      batchId: session.batchId,
+      title: session.title,
+      topic: session.topic,
+      startsAt: session.startsAt,
+      endsAt: session.endsAt,
+      status: session.status,
+      joinAvailable,
+      batch: {
+        id: enrollment.batch.id,
+        title: enrollment.batch.title,
+        course: enrollment.batch.course,
+      },
+    };
+  }).filter((session): session is NonNullable<typeof session> => Boolean(session));
+};
+
 export const createSchedule = (
   batchId: string,
   data: ScheduleCreateInput,
@@ -103,12 +173,15 @@ export const listSessions = async (
   userRole: UserRole,
 ) => {
   if (userRole !== UserRole.ADMIN) {
+    const now = new Date();
     const enrollment = await prisma.enrollment.findFirst({
       where: {
         batchId,
         studentId: userId,
         status: "ACTIVE",
         liveAccessEnabled: true,
+        OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+        batch: { status: "ACTIVE" },
       },
       select: { id: true },
     });
@@ -149,6 +222,7 @@ export const getJoinLink = async (
   userId: string,
   userRole: UserRole,
 ) => {
+  const now = new Date();
   const session = await prisma.classSession.findUnique({
     where: { id: sessionId },
     select: {
@@ -175,6 +249,8 @@ export const getJoinLink = async (
         studentId: userId,
         status: "ACTIVE",
         liveAccessEnabled: true,
+        OR: [{ endedAt: null }, { endedAt: { gt: now } }],
+        batch: { status: "ACTIVE" },
       },
       select: { id: true },
     });
@@ -185,7 +261,6 @@ export const getJoinLink = async (
       );
     }
 
-    const now = new Date();
     if (
       now < new Date(session.startsAt.getTime() - 10 * 60 * 1000) ||
       now > session.endsAt
