@@ -59,7 +59,11 @@ export const createEnrollment = async (studentId: string, batchId: string) => {
 
 export const listEnrollmentsForStudent = (studentId: string) =>
   prisma.enrollment.findMany({
-    where: { studentId },
+    where: {
+      studentId,
+      status: "ACTIVE",
+      batch: { status: "ACTIVE" },
+    },
     include: { batch: { include: { course: true } } },
   });
 

@@ -141,7 +141,7 @@ function CourseCard({
           </div>
           {enrollment.status === "ACTIVE" ? (
             <Link
-              href="/dashboard/courses"
+              href={`/dashboard/recorded/${encodeURIComponent(enrollment.batchId)}`}
               className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white transition hover:from-blue-500 hover:to-cyan-400"
             >
               <Play aria-hidden="true" className="size-3.5 fill-current" />
@@ -184,7 +184,11 @@ function CoursesContent() {
     queryFn: getMyEnrollments,
     retry: false,
   });
-  const enrollments = enrollmentsQuery.data ?? [];
+  const enrollments = (enrollmentsQuery.data ?? []).filter(
+    (enrollment) =>
+      enrollment.status === "ACTIVE" &&
+      enrollment.batch.status === "ACTIVE",
+  );
   const sessionQueries = useQueries({
     queries: enrollments.map((enrollment) => ({
       queryKey: ["batch-sessions", enrollment.batchId],

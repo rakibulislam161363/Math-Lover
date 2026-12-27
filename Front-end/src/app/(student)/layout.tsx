@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
@@ -217,7 +217,13 @@ export default function StudentLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { t } = useLanguage();
-  const pathname = usePathname();
+  const [pathname, setPathname] = useState("");
+  useEffect(() => {
+    const updatePathname = () => setPathname(window.location.pathname);
+    updatePathname();
+    window.addEventListener("popstate", updatePathname);
+    return () => window.removeEventListener("popstate", updatePathname);
+  }, []);
   const router = useRouter();
   const { data, isPending, isError } = useGetMe();
   const user = data?.data.user;
