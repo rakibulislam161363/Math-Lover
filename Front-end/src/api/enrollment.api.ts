@@ -9,6 +9,7 @@ export type Enrollment = {
   batchId: string;
   status: string;
   liveAccessEnabled: boolean;
+  materialAccessEnabled: boolean;
   recordedAccessUntil: string | null;
   enrolledAt: string;
   startedAt: string | null;

@@ -11,12 +11,28 @@ const assertMaterialAccess = async (
   studentId: string,
   batchId: string,
 ) => {
+  const now = new Date();
   const enrollment = await prisma.enrollment.findFirst({
     where: {
       studentId,
       batchId,
-      status: { in: ["ACTIVE", "COMPLETED"] },
+      status: "ACTIVE",
       materialAccessEnabled: true,
+      AND: [
+        {
+          OR: [
+            { recordedAccessUntil: null },
+            { recordedAccessUntil: { gt: now } },
+          ],
+        },
+        {
+          batch: {
+            is: {
+              OR: [{ endDate: null }, { endDate: { gt: now } }],
+            },
+          },
+        },
+      ],
     },
     select: { id: true },
   });
@@ -53,7 +69,35 @@ export const listMaterials = async (
           }),
     },
     orderBy: { createdAt: "desc" },
+    include: { chapter: { select: { id: true, title: true } } },
   });
+};
+
+export const getMaterial = async (
+  id: string,
+  userId: string,
+  userRole: UserRole,
+) => {
+  const isAdmin = userRole === UserRole.ADMIN;
+  const material = await prisma.material.findUnique({
+    where: { id },
+    include: {
+      chapter: { select: { id: true, title: true, isPublished: true } },
+      batch: { include: { course: true } },
+    },
+  });
+
+  if (!material || (!isAdmin && !material.isPublished)) {
+    throw new HttpError(httpStatus.NOT_FOUND, "Published material not found.");
+  }
+  if (!isAdmin) {
+    if (material.chapterId && !material.chapter?.isPublished) {
+      throw new HttpError(httpStatus.NOT_FOUND, "Published material not found.");
+    }
+    await assertMaterialAccess(userId, material.batchId);
+  }
+
+  return material;
 };
 
 export const createMaterial = async (

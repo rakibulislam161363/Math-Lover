@@ -68,7 +68,7 @@ export default function DashboardSummaryCards({
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Link
-              href="/dashboard/courses"
+              href="/dashboard/assignments"
               className="group flex items-center gap-3 rounded-xl border border-blue-400/10 bg-[#111C33] px-3 py-3 transition hover:border-cyan-400/35 hover:bg-cyan-400/[0.08]"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-300">
@@ -82,7 +82,7 @@ export default function DashboardSummaryCards({
             </Link>
 
             <Link
-              href="/dashboard#learning-progress"
+              href="/dashboard/quizzes"
               className="group flex items-center gap-3 rounded-xl border border-blue-400/10 bg-[#111C33] px-3 py-3 transition hover:border-violet-400/35 hover:bg-violet-400/[0.09]"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">

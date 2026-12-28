@@ -4,4 +4,6 @@ export * from "./enrollment.api";
 export * from "./payments.api";
 export * from "./live-classes.api";
 export * from "./quizzes.api";
+export * from "./assignments.api";
+export * from "./materials.api";
 export * from "./notifications.api";

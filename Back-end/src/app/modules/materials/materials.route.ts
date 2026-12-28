@@ -19,6 +19,12 @@ router.get(
   validateRequest(batchIdParamsSchema, "params"),
   materialsController.listMaterials,
 );
+router.get(
+  "/materials/:id",
+  auth(),
+  validateRequest(materialIdParamsSchema, "params"),
+  materialsController.getMaterial,
+);
 router.post(
   "/batches/:batchId/materials",
   adminOnly,

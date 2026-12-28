@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
@@ -37,10 +37,10 @@ const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/courses", label: "My courses", icon: BookOpen },
   { href: "/dashboard/live-classes", label: "Live Classes", icon: Video },
-  { href: "/dashboard#recorded-classes", label: "Recorded Classes", icon: PlayCircle },
-  { href: "/dashboard#quizzes", label: "Quizzes", icon: ClipboardCheck },
-  { href: "/dashboard/courses?view=assignments", label: "Assignments", icon: FileText },
-  { href: "/dashboard/courses?view=materials", label: "Materials", icon: FolderOpen },
+  { href: "/dashboard/recorded", label: "Recorded Classes", icon: PlayCircle },
+  { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck },
+  { href: "/dashboard/assignments", label: "Assignments", icon: FileText },
+  { href: "/dashboard/materials", label: "Materials", icon: FolderOpen },
   { href: "/dashboard#payment-summary", label: "Payments", icon: CircleDollarSign },
   { href: "/dashboard/courses?view=invoices", label: "Invoices", icon: FileText },
   { href: "/dashboard#notices", label: "Notices", icon: Megaphone },
@@ -180,6 +180,11 @@ function StudentSidebar({
   );
 }
 
+function RouteAwareStudentSidebar({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  return <StudentSidebar pathname={pathname} onNavigate={onNavigate} />;
+}
+
 function StudentLanguageSwitcher() {
   const { language, setLanguage, t } = useLanguage();
 
@@ -217,13 +222,6 @@ export default function StudentLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { t } = useLanguage();
-  const [pathname, setPathname] = useState("");
-  useEffect(() => {
-    const updatePathname = () => setPathname(window.location.pathname);
-    updatePathname();
-    window.addEventListener("popstate", updatePathname);
-    return () => window.removeEventListener("popstate", updatePathname);
-  }, []);
   const router = useRouter();
   const { data, isPending, isError } = useGetMe();
   const user = data?.data.user;
@@ -278,10 +276,18 @@ export default function StudentLayout({
         }`}
       >
         <div className="relative h-full">
-          <StudentSidebar
-            pathname={pathname}
-            onNavigate={() => setIsSidebarOpen(false)}
-          />
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="h-full w-[272px] animate-pulse border-r border-[#1E3A8A]/50 bg-[#050D20]"
+              />
+            }
+          >
+            <RouteAwareStudentSidebar
+              onNavigate={() => setIsSidebarOpen(false)}
+            />
+          </Suspense>
           <button
             type="button"
             aria-label={t("Close navigation")}

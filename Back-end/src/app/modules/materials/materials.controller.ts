@@ -45,6 +45,11 @@ const listMaterials = respond("Materials retrieved successfully.", (req) => {
   );
 });
 
+const getMaterial = respond("Material retrieved successfully.", (req) => {
+  const user = requireUser(req);
+  return materialsService.getMaterial(param(req, "id"), user.id, user.role);
+});
+
 const createMaterial = respond(
   "Material created successfully.",
   (req) =>
@@ -68,6 +73,7 @@ const deleteMaterial = respond("Material deleted successfully.", (req) =>
 
 export const materialsController = {
   listMaterials,
+  getMaterial,
   createMaterial,
   updateMaterial,
   deleteMaterial,

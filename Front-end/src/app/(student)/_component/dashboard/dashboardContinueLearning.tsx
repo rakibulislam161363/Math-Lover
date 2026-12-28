@@ -105,7 +105,7 @@ export default function DashboardContinueLearning({
                 />
               </div>
               <Link
-                href={`/dashboard/recorded/${encodeURIComponent(activeEnrollment?.batchId ?? "")}`}
+                href="/dashboard/recorded"
                 className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white transition hover:from-blue-500 hover:to-cyan-400"
               >
                 <Play aria-hidden="true" className="size-3.5 fill-current" /> Continue Learning

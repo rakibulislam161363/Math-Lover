@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import RecordedCourseClient from "./RecordedCourseClient";
+import RecordedCourseClient from "../../../_component/recorded-class/RecordedCourseClient";
 
 async function RecordedCourseRoute({
   params,

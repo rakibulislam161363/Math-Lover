@@ -113,8 +113,8 @@ export default function StudentDashboardPage() {
   const quickLinks = [
     { href: "/batches", label: "Browse Courses", icon: GraduationCap },
     { href: "/dashboard/live-classes", label: "Live Classes", icon: Video },
-    { href: "/dashboard#learning-progress", label: "Recorded Classes", icon: PlayCircle },
-    { href: "/dashboard#learning-progress", label: "Quizzes", icon: Trophy },
+    { href: "/dashboard/recorded", label: "Recorded Classes", icon: PlayCircle },
+    { href: "/dashboard/quizzes", label: "Quizzes", icon: Trophy },
     { href: "/dashboard#payment-summary", label: "Payments", icon: CreditCard },
     { href: "/contact", label: "FAQ", icon: CircleHelp },
   ];

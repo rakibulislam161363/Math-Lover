@@ -81,11 +81,11 @@ export default function RecordedCourseClient({ batchId }: { batchId: string }) {
       <div className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#07101f]/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between px-3 sm:px-5">
           <Link
-            href="/dashboard/courses"
+            href="/dashboard/recorded"
             className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-cyan-200"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">{t("Back to My Courses")}</span>
+            <span className="hidden sm:inline">{t("Back to Recorded Classes")}</span>
           </Link>
           <button
             type="button"
