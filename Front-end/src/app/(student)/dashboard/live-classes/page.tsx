@@ -17,10 +17,10 @@ import {
 } from "@/api/live-classes.api";
 import { useLanguage } from "@/providers/language.provider";
 
-function formatDate(value: string) {
+function formatDate(value: string, language: "bn" | "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -28,29 +28,29 @@ function formatDate(value: string) {
   }).format(date);
 }
 
-function formatTime(value: string) {
+function formatTime(value: string, language: "bn" | "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Time unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
 }
 
-function relativeStart(value: string, currentTime: number) {
+function relativeStart(value: string, currentTime: number, t: (text: string) => string) {
   const minutes = Math.ceil(
     (new Date(value).getTime() - currentTime) / (1000 * 60),
   );
-  if (minutes <= 0) return "Started";
-  if (minutes < 60) return `Starts in ${minutes} min`;
+  if (minutes <= 0) return t("Started");
+  if (minutes < 60) return `${t("Starts in")} ${minutes} ${t("Minutes")}`;
   const hours = Math.ceil(minutes / 60);
-  if (hours < 24) return `Starts in ${hours} hr`;
+  if (hours < 24) return `${t("Starts in")} ${hours} ${t("Hours")}`;
   const days = Math.ceil(hours / 24);
-  return `Starts in ${days} day${days > 1 ? "s" : ""}`;
+  return `${t("Starts in")} ${days} ${t(days > 1 ? "Days" : "Day")}`;
 }
 
 export default function LiveClassesPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [tab, setTab] = useState<"upcoming" | "previous">("upcoming");
   const [sessions, setSessions] = useState<StudentLiveSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -222,7 +222,7 @@ export default function LiveClassesPage() {
       </div>
 
       {isLoading ? (
-        <div className="mt-5 h-44 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.04]" />
+        <LiveClassesSkeleton />
       ) : isError ? (
         <section className="mt-5 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-5 py-10 text-center">
           <p className="text-sm text-rose-300">{t("Could not load live classes.")}</p>
@@ -296,18 +296,18 @@ export default function LiveClassesPage() {
                   <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-slate-400">
                     <span className="flex items-center gap-1.5">
                       <CalendarDays aria-hidden="true" className="size-3.5 text-blue-300" />
-                      {formatDate(session.startsAt)}
+                      {formatDate(session.startsAt, language)}
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Clock3 aria-hidden="true" className="size-3.5 text-blue-300" />
-                      {formatTime(session.startsAt)} - {formatTime(session.endsAt)}
+                      {formatTime(session.startsAt, language)} - {formatTime(session.endsAt, language)}
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-col justify-between border-t border-white/[0.06] px-4 py-4 sm:border-l sm:border-t-0">
                   <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-emerald-500/15 px-2 py-1 text-[10px] font-bold text-emerald-300">
                     <span className="size-1.5 rounded-full bg-emerald-400" />
-                    {t(relativeStart(session.startsAt, currentTime))}
+                    {relativeStart(session.startsAt, currentTime, t)}
                   </span>
                   {session.joinAvailable ? (
                     <button
@@ -336,7 +336,7 @@ export default function LiveClassesPage() {
               <article key={session.id} className="rounded-xl border border-white/[0.08] bg-[#111C33] px-4 py-3">
                 <h3 className="text-sm font-semibold text-slate-100">{session.topic || session.title}</h3>
                 <p className="mt-1 text-xs text-slate-400">
-                  {session.batch.course.title} · {formatDate(session.startsAt)}
+                  {session.batch.course.title} · {formatDate(session.startsAt, language)}
                 </p>
               </article>
             ))}
@@ -346,4 +346,8 @@ export default function LiveClassesPage() {
 
     </main>
   );
+}
+
+function LiveClassesSkeleton() {
+  return <section aria-busy="true" aria-label="Loading live classes" className="mt-5 rounded-2xl border border-[#1E3A8A]/55 bg-[#0B1730] px-4 py-4 sm:px-5"><div className="flex items-center justify-between"><span className="h-4 w-36 animate-pulse rounded bg-white/10" /><span className="h-4 w-12 animate-pulse rounded bg-blue-400/10" /></div><div className="mt-4 grid gap-4">{[0, 1].map((item) => <article key={item} className="grid overflow-hidden rounded-2xl border border-white/[.08] bg-[#111C33] sm:grid-cols-[150px_minmax(0,1fr)_220px]"><div className="min-h-28 animate-pulse bg-gradient-to-br from-blue-500/20 to-cyan-500/10 sm:min-h-36" /><div className="space-y-3 p-4 sm:p-5"><span className="block h-5 w-16 animate-pulse rounded bg-blue-400/10" /><span className="block h-4 w-3/4 animate-pulse rounded bg-white/10" /><span className="block h-3 w-1/2 animate-pulse rounded bg-slate-300/10" /><div className="flex gap-4 pt-1"><span className="h-3 w-24 animate-pulse rounded bg-slate-300/10" /><span className="h-3 w-28 animate-pulse rounded bg-slate-300/10" /></div></div><div className="flex flex-col justify-between border-t border-white/[.06] p-4 sm:border-l sm:border-t-0"><span className="h-6 w-24 animate-pulse rounded-md bg-emerald-400/10" /><span className="mt-5 h-10 animate-pulse rounded-lg bg-blue-400/15" /></div></article>)}</div></section>;
 }

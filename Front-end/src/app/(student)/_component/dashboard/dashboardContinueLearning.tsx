@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CalendarDays, Clock3, Laptop2, Play, Video } from "lucide-react";
 import type { Enrollment } from "@/api/enrollment.api";
 import type { LiveSession } from "@/api/live-classes.api";
+import { useLanguage } from "@/providers/language.provider";
 
 type DashboardContinueLearningProps = {
   enrollments: Enrollment[];
@@ -16,19 +17,19 @@ type DashboardContinueLearningProps = {
   onJoin: (session: LiveSession) => void;
 };
 
-function formatDate(value: string) {
+function formatDate(value: string, language: "en" | "bn", t: (value: string) => string) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  if (Number.isNaN(date.getTime())) return t("Date unavailable");
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     month: "short",
     day: "numeric",
   }).format(date);
 }
 
-function formatTime(value: string) {
+function formatTime(value: string, language: "en" | "bn", t: (value: string) => string) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Time unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  if (Number.isNaN(date.getTime())) return t("Time unavailable");
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
@@ -44,6 +45,7 @@ export default function DashboardContinueLearning({
   sessionPending,
   onJoin,
 }: DashboardContinueLearningProps) {
+  const { t, language } = useLanguage();
   const course = activeEnrollment?.batch.course;
   const progress = learningProgress ?? 0;
 
@@ -55,10 +57,10 @@ export default function DashboardContinueLearning({
             <span className="flex size-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-300">
               <Play aria-hidden="true" className="size-4 fill-current" />
             </span>
-            <h2 className="text-sm font-bold text-white">Continue Learning</h2>
+            <h2 className="text-sm font-bold text-white">{t("Continue Learning")}</h2>
           </div>
           <Link href="/dashboard/courses" className="flex items-center gap-1 text-xs font-semibold text-blue-300 hover:text-cyan-300">
-            View All <span aria-hidden="true">→</span>
+            {t("View All")} <span aria-hidden="true">→</span>
           </Link>
         </div>
 
@@ -84,18 +86,18 @@ export default function DashboardContinueLearning({
                   {course.classLevel}
                 </span>
                 <span className="rounded-md border border-emerald-300/10 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-300">
-                  Active Batch
+                  {t("Active Batch")}
                 </span>
               </div>
               <p className="mt-1 text-xs text-slate-400">
                 {course.title} · {activeEnrollment?.batch.title}
               </p>
-              <p className="mt-2 text-xs text-slate-500">Last lesson: {activeEnrollment?.batch.title}</p>
+              <p className="mt-2 text-xs text-slate-500">{t("Last lesson:")} {activeEnrollment?.batch.title}</p>
             </div>
 
             <div>
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="text-slate-400">Progress</span>
+                <span className="text-slate-400">{t("Progress")}</span>
                 <span className="font-bold text-sky-300">{progress}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-800">
@@ -108,17 +110,17 @@ export default function DashboardContinueLearning({
                 href="/dashboard/recorded"
                 className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white transition hover:from-blue-500 hover:to-cyan-400"
               >
-                <Play aria-hidden="true" className="size-3.5 fill-current" /> Continue Learning
+                <Play aria-hidden="true" className="size-3.5 fill-current" /> {t("Continue Learning")}
               </Link>
             </div>
           </div>
         ) : (
           <div className="mt-4 flex min-h-[82px] items-center justify-between rounded-xl border border-dashed border-blue-400/20 px-4">
             <p className="text-xs text-slate-400">
-              {enrollments.length ? "No active course available." : "Enroll in a batch to start learning."}
+              {enrollments.length ? t("No active course available.") : t("Enroll in a batch to start learning.")}
             </p>
             <Link href="/batches" className="ml-3 shrink-0 text-xs font-bold text-blue-300">
-              Browse Courses
+              {t("Browse Courses")}
             </Link>
           </div>
         )}
@@ -130,10 +132,10 @@ export default function DashboardContinueLearning({
             <span className="flex size-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-300">
               <Video aria-hidden="true" className="size-4" />
             </span>
-            <h2 className="text-sm font-bold text-white">Upcoming Live Classes</h2>
+            <h2 className="text-sm font-bold text-white">{t("Upcoming Live Classes")}</h2>
           </div>
           <Link href="/dashboard/live-classes" className="flex items-center gap-1 text-xs font-semibold text-blue-300 hover:text-cyan-300">
-            View Schedule <span aria-hidden="true">→</span>
+            {t("View Schedule")} <span aria-hidden="true">→</span>
           </Link>
         </div>
 
@@ -154,21 +156,21 @@ export default function DashboardContinueLearning({
           <div className="mt-4 grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0">
               <span className="inline-flex rounded-md bg-emerald-500/15 px-2 py-1 text-[10px] font-bold text-emerald-300">
-                Upcoming
+                {t("Upcoming")}
               </span>
               <h3 className="mt-2 truncate text-sm font-bold text-white">{upcomingSession.topic || upcomingSession.title}</h3>
               <p className="mt-1 truncate text-xs text-slate-400">
-                {sessionEnrollment?.batch.course.title || "Your batch"} · {sessionEnrollment?.batch.title || "Live class"}
+                {sessionEnrollment?.batch.course.title || t("Your batch")} · {sessionEnrollment?.batch.title || t("Live class")}
               </p>
             </div>
             <div className="min-w-[150px]">
               <p className="flex items-center gap-1.5 text-xs text-slate-300">
                 <CalendarDays aria-hidden="true" className="size-3.5 text-blue-300" />
-                {formatDate(upcomingSession.startsAt)}
+                {formatDate(upcomingSession.startsAt, language, t)}
               </p>
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-300">
                 <Clock3 aria-hidden="true" className="size-3.5 text-blue-300" />
-                {formatTime(upcomingSession.startsAt)} - {formatTime(upcomingSession.endsAt)}
+                {formatTime(upcomingSession.startsAt, language, t)} - {formatTime(upcomingSession.endsAt, language, t)}
               </p>
               {upcomingSession.joinAvailable ? (
                 <button
@@ -176,16 +178,16 @@ export default function DashboardContinueLearning({
                   onClick={() => onJoin(upcomingSession)}
                   className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white"
                 >
-                  <Laptop2 aria-hidden="true" className="size-3.5" /> Join Live
+                  <Laptop2 aria-hidden="true" className="size-3.5" /> {t("Join Live")}
                 </button>
               ) : (
-                <p className="mt-3 text-center text-[11px] text-slate-500">Join opens before class starts</p>
+                <p className="mt-3 text-center text-[11px] text-slate-500">{t("Join opens before class starts")}</p>
               )}
             </div>
           </div>
         ) : (
           <div className="mt-4 flex min-h-[82px] items-center rounded-xl border border-dashed border-blue-400/20 px-4 text-xs text-slate-400">
-            No upcoming live class available.
+            {t("No upcoming live class available.")}
           </div>
         )}
       </article>

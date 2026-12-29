@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Bell, BrainCircuit, CreditCard, ListChecks } from "lucide-react";
 import type { StudentPayment } from "@/api/payments.api";
 import type { StudentNotification } from "@/api/notifications.api";
+import { useLanguage } from "@/providers/language.provider";
 
 type DashboardSummaryCardsProps = {
   pendingAssignments: number;
@@ -17,11 +18,11 @@ type DashboardSummaryCardsProps = {
   noticesPending: boolean;
 };
 
-function formatDate(value: string | null | undefined) {
-  if (!value) return "Date unavailable";
+function formatDate(value: string | null | undefined, language: "en" | "bn", t: (value: string) => string) {
+  if (!value) return t("Date unavailable");
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  if (Number.isNaN(date.getTime())) return t("Date unavailable");
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     month: "short",
     day: "numeric",
   }).format(date);
@@ -38,6 +39,7 @@ export default function DashboardSummaryCards({
   paymentPending,
   noticesPending,
 }: DashboardSummaryCardsProps) {
+  const { t, language } = useLanguage();
   const latestPayment = payments[0];
   const paid = latestPayment?.status === "SUCCESS";
 
@@ -49,7 +51,7 @@ export default function DashboardSummaryCards({
             <span className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-sky-300">
               <ListChecks aria-hidden="true" className="size-4" />
             </span>
-            <h2 className="text-sm font-bold text-white">Assignments & Quizzes</h2>
+            <h2 className="text-sm font-bold text-white">{t("Assignments & Quizzes")}</h2>
           </div>
         </div>
 
@@ -76,8 +78,8 @@ export default function DashboardSummaryCards({
               </span>
               <div>
                 <p className="text-lg font-bold leading-none text-slate-100 transition group-hover:text-cyan-100">{String(pendingAssignments).padStart(2, "0")}</p>
-                <p className="mt-1 text-[10px] text-slate-400">Pending Assignments</p>
-                <p className="mt-1 text-[10px] font-semibold text-blue-300">View Tasks →</p>
+                <p className="mt-1 text-[10px] text-slate-400">{t("Pending Assignments")}</p>
+                <p className="mt-1 text-[10px] font-semibold text-blue-300">{t("View Tasks")} →</p>
               </div>
             </Link>
 
@@ -90,8 +92,8 @@ export default function DashboardSummaryCards({
               </span>
               <div>
                 <p className="text-lg font-bold leading-none text-slate-100 transition group-hover:text-violet-200">{String(availableQuizzes).padStart(2, "0")}</p>
-                <p className="mt-1 text-[10px] text-slate-400">Available Quizzes</p>
-                <p className="mt-1 text-[10px] font-semibold text-violet-300">Start Quiz →</p>
+                <p className="mt-1 text-[10px] text-slate-400">{t("Available Quizzes")}</p>
+                <p className="mt-1 text-[10px] font-semibold text-violet-300">{t("Start Quiz")} →</p>
               </div>
             </Link>
           </div>
@@ -104,12 +106,12 @@ export default function DashboardSummaryCards({
             <span className="flex size-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-300">
               <CreditCard aria-hidden="true" className="size-4" />
             </span>
-            <h2 className="text-sm font-bold text-white">Payment Overview</h2>
+            <h2 className="text-sm font-bold text-white">{t("Payment Overview")}</h2>
           </div>
           <span className={`rounded-full px-2 py-1 text-[9px] font-bold ${
             paid ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"
           }`}>
-            {latestPayment ? latestPayment.status : "No Payment"}
+            {latestPayment ? t(latestPayment.status) : t("No Payment")}
           </span>
         </div>
 
@@ -122,19 +124,19 @@ export default function DashboardSummaryCards({
         ) : activeEnrollmentTitle ? (
           <div className="mt-4">
             <p className="text-xl font-bold text-white">
-              ৳{Number(monthlyFee ?? 0).toLocaleString()} <span className="text-[10px] font-medium text-slate-400">/Month</span>
+              ৳{Number(monthlyFee ?? 0).toLocaleString(language === "bn" ? "bn-BD" : "en-US")} <span className="text-[10px] font-medium text-slate-400">/{t("Month")}</span>
             </p>
-            <p className="mt-1 text-[10px] text-slate-400">Last Payment: {latestPayment?.status ?? "No payment"}</p>
+            <p className="mt-1 text-[10px] text-slate-400">{t("Last Payment")}: {latestPayment ? t(latestPayment.status) : t("No Payment")}</p>
             <Link
               href="/dashboard#payment-summary"
               className="mt-3 inline-flex h-8 items-center rounded-lg border border-blue-400/15 bg-blue-500/10 px-3 text-[11px] font-bold text-blue-300"
             >
-              View Payment History
+              {t("View Payment History")}
             </Link>
           </div>
         ) : (
           <p className="mt-4 rounded-xl border border-dashed border-blue-400/20 p-3 text-xs text-slate-400">
-            Payment overview appears after enrollment.
+            {t("Payment overview appears after enrollment.")}
           </p>
         )}
       </article>
@@ -145,10 +147,10 @@ export default function DashboardSummaryCards({
             <span className="flex size-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">
               <Bell aria-hidden="true" className="size-4" />
             </span>
-            <h2 className="text-sm font-bold text-white">Latest Notices</h2>
+            <h2 className="text-sm font-bold text-white">{t("Latest Notices")}</h2>
           </div>
-          <Link href="/dashboard#notices" className="text-[11px] font-semibold text-blue-300 hover:text-cyan-300">
-            View All →
+          <Link href="/dashboard/notices" className="text-[11px] font-semibold text-blue-300 hover:text-cyan-300">
+            {t("View All")} →
           </Link>
         </div>
 
@@ -171,14 +173,14 @@ export default function DashboardSummaryCards({
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-blue-400" />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium text-slate-200">{notification.title}</p>
-                  <p className="mt-1 text-[10px] text-slate-500">{formatDate(notification.createdAt)}</p>
+                  <p className="mt-1 text-[10px] text-slate-500">{formatDate(notification.createdAt, language, t)}</p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
           <p className="mt-4 rounded-xl border border-dashed border-blue-400/20 p-3 text-xs text-slate-400">
-            No new notices.
+            {t("No new notices.")}
           </p>
         )}
       </article>

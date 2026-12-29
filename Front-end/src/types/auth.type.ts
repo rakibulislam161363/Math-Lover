@@ -19,6 +19,7 @@ export interface AuthenticatedUser {
   id: string;
   fullName: string;
   email: string;
+  phone: string | null;
   role: string;
   avatarUrl?: string | null;
 }

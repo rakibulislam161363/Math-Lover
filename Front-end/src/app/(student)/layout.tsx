@@ -41,10 +41,10 @@ const navigation = [
   { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck },
   { href: "/dashboard/assignments", label: "Assignments", icon: FileText },
   { href: "/dashboard/materials", label: "Materials", icon: FolderOpen },
-  { href: "/dashboard#payment-summary", label: "Payments", icon: CircleDollarSign },
-  { href: "/dashboard/courses?view=invoices", label: "Invoices", icon: FileText },
-  { href: "/dashboard#notices", label: "Notices", icon: Megaphone },
-  { href: "/dashboard#notifications", label: "Notifications", icon: Bell },
+  { href: "/dashboard/payments", label: "Payments", icon: CircleDollarSign },
+  { href: "/dashboard/invoices", label: "Invoices", icon: FileText },
+  { href: "/dashboard/notices", label: "Notices", icon: Megaphone },
+  { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings/security", label: "Settings", icon: Settings },
 ];
@@ -383,6 +383,9 @@ export default function StudentLayout({
                       <p className="px-3 py-5 text-center text-xs text-slate-400">{t("No notifications yet.")}</p>
                     )}
                   </div>
+                  <Link href="/dashboard/notifications" className="block border-t border-white/[0.08] px-4 py-3 text-center text-xs font-semibold text-blue-300 transition hover:bg-blue-500/[0.06] hover:text-cyan-200">
+                    {t("View all notifications")}
+                  </Link>
                 </div>
               </details>
             {isPending ? (

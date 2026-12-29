@@ -115,7 +115,7 @@ export default function StudentDashboardPage() {
     { href: "/dashboard/live-classes", label: "Live Classes", icon: Video },
     { href: "/dashboard/recorded", label: "Recorded Classes", icon: PlayCircle },
     { href: "/dashboard/quizzes", label: "Quizzes", icon: Trophy },
-    { href: "/dashboard#payment-summary", label: "Payments", icon: CreditCard },
+    { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     { href: "/contact", label: "FAQ", icon: CircleHelp },
   ];
 
@@ -163,19 +163,19 @@ export default function StudentDashboardPage() {
       />
 
       <section className="mt-5 rounded-2xl border border-[#1E3A8A]/60 bg-[#0B1730] p-5">
-        <h2 className="font-semibold">Quick Links</h2>
+        <h2 className="font-semibold">{t("Quick Links")}</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {quickLinks.map(({ href, label, icon: Icon }) => (
             <Link key={label} href={href} className="group flex min-h-24 flex-col items-center justify-center rounded-xl border border-blue-400/10 bg-[#111C33] p-3 text-center transition hover:-translate-y-0.5 hover:border-cyan-400/35 hover:bg-cyan-400/[0.10]">
               <span className="flex size-9 items-center justify-center rounded-xl bg-blue-500/10 text-cyan-300 transition group-hover:bg-cyan-400/15 group-hover:text-cyan-200"><Icon className="size-4" /></span>
-              <span className="mt-2 text-xs font-medium text-slate-300 transition group-hover:text-cyan-100">{label}</span>
+              <span className="mt-2 text-xs font-medium text-slate-300 transition group-hover:text-cyan-100">{t(label)}</span>
             </Link>
           ))}
         </div>
       </section>
 
       {enrollmentsQuery.isError && (
-        <div className="mt-5 flex items-center gap-2 text-xs text-rose-300"><CheckCircle2 className="size-4" /> Some dashboard sections may be unavailable.</div>
+        <div className="mt-5 flex items-center gap-2 text-xs text-rose-300"><CheckCircle2 className="size-4" /> {t("Some dashboard sections may be unavailable.")}</div>
       )}
     </div>
   );

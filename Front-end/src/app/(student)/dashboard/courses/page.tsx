@@ -15,21 +15,21 @@ import { getMyEnrollments, type Enrollment } from "@/api/enrollment.api";
 import { getBatchSessions, type LiveSession } from "@/api/live-classes.api";
 import { useLanguage } from "@/providers/language.provider";
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, language: "bn" | "en") {
   if (!value) return "Date unavailable";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   }).format(date);
 }
 
-function formatTime(value: string) {
+function formatTime(value: string, language: "bn" | "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Time unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
@@ -51,7 +51,7 @@ function CourseCard({
   enrollment: Enrollment;
   sessions: LiveSession[];
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const course = enrollment.batch.course;
   const nextSession = sessions
     .filter((session) =>
@@ -104,11 +104,11 @@ function CourseCard({
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-slate-400">
               <span className="flex items-center gap-1.5">
                 <CalendarDays aria-hidden="true" className="size-3.5 text-blue-300" />
-                {formatDate(nextSession.startsAt)}
+                {formatDate(nextSession.startsAt, language)}
               </span>
               <span className="flex items-center gap-1.5">
                 <Clock3 aria-hidden="true" className="size-3.5 text-blue-300" />
-                {formatTime(nextSession.startsAt)}
+                {formatTime(nextSession.startsAt, language)}
               </span>
             </div>
           ) : (
@@ -135,7 +135,7 @@ function CourseCard({
             {nextSession && (
               <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-300">
                 <Clock3 aria-hidden="true" className="size-3.5 text-cyan-300" />
-                {formatTime(nextSession.startsAt)} - {formatTime(nextSession.endsAt)}
+                {formatTime(nextSession.startsAt, language)} - {formatTime(nextSession.endsAt, language)}
               </p>
             )}
           </div>
@@ -159,7 +159,7 @@ function CourseCard({
 }
 
 function CoursesContent() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchParams = useSearchParams();
   const view = searchParams.get("view");
   const title =
@@ -228,11 +228,7 @@ function CoursesContent() {
       </section>
 
       {enrollmentsQuery.isPending ? (
-        <div className="mt-5 grid gap-4">
-          {[1, 2].map((item) => (
-            <div key={item} className="h-40 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.04]" />
-          ))}
-        </div>
+        <CourseListSkeleton />
       ) : enrollmentsQuery.isError ? (
         <div className="mt-5 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-5 py-6 text-sm text-rose-300">
           {t("Could not load your courses.")}
@@ -262,8 +258,12 @@ function CoursesContent() {
 
 export default function CoursesPage() {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-6xl px-6 py-10"><p className="text-slate-400">Loading...</p></main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8"><div aria-busy="true"><div className="h-32 animate-pulse rounded-3xl border border-blue-400/15 bg-[#0B1730]" /><div className="mt-5"><CourseListSkeleton /></div></div></main>}>
       <CoursesContent />
     </Suspense>
   );
+}
+
+function CourseListSkeleton() {
+  return <div aria-hidden="true" className="mt-5 grid gap-4">{[0, 1].map((item) => <div key={item} className="grid overflow-hidden rounded-2xl border border-[#1E3A8A]/40 bg-[#0B1730] sm:grid-cols-[150px_minmax(0,1fr)_220px]"><div className="h-32 animate-pulse bg-gradient-to-br from-blue-500/20 to-cyan-500/10 sm:h-40" /><div className="space-y-3 p-4 sm:p-5"><span className="block h-3 w-16 animate-pulse rounded bg-sky-300/15" /><span className="block h-5 w-3/4 animate-pulse rounded bg-white/10" /><span className="block h-3 w-1/2 animate-pulse rounded bg-slate-300/10" /><div className="flex gap-4 pt-2"><span className="h-3 w-20 animate-pulse rounded bg-slate-300/10" /><span className="h-3 w-16 animate-pulse rounded bg-slate-300/10" /></div></div><div className="flex flex-col justify-between border-t border-white/[.06] p-4 sm:border-l sm:border-t-0"><span className="h-6 w-20 animate-pulse rounded-md bg-emerald-400/10" /><span className="mt-5 h-10 animate-pulse rounded-lg bg-blue-400/15" /></div></div>)}</div>;
 }

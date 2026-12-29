@@ -7,9 +7,23 @@ type ApiResponse<T> = {
 export type Invoice = {
   id: string;
   billingMonth: string;
+  periodStart?: string;
+  periodEnd?: string;
   dueDate?: string;
   amount: string | number;
+  currency?: string;
   status: string;
+  paidAt?: string | null;
+  createdAt?: string;
+  allocations?: {
+    id: string;
+    allocatedAmount: string | number;
+    payment: {
+      id: string;
+      status: string;
+      transactionId: string | null;
+    };
+  }[];
 };
 
 export type PaymentInstructions = {
@@ -22,9 +36,15 @@ export type PaymentInstructions = {
 export type StudentPayment = {
   id: string;
   status: string;
+  transactionId?: string | null;
+  senderNumber?: string | null;
+  createdAt?: string;
   allocations: {
     invoice: {
       id: string;
+      billingMonth?: string;
+      amount?: string | number;
+      status?: string;
     };
   }[];
 };

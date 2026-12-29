@@ -18,12 +18,12 @@ import {
 } from "@/api/recorded-courses.api";
 import { useLanguage } from "@/providers/language.provider";
 
-function formatDuration(seconds: number | null) {
-  if (!seconds) return "Duration unavailable";
+function formatDuration(seconds: number | null, t: (text: string) => string) {
+  if (!seconds) return t("Duration unavailable");
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-  if (hours) return `${hours} hr ${minutes} min`;
-  return `${minutes} min`;
+  if (hours) return `${hours} ${t("Hours")} ${minutes} ${t("Minutes")}`;
+  return `${minutes} ${t("Minutes")}`;
 }
 
 function getYouTubeId(lesson: RecordedLesson) {
@@ -179,7 +179,7 @@ export default function RecordedCourseClient({ batchId }: { batchId: string }) {
                                 <span className="block text-xs font-semibold leading-5">{lesson.title}</span>
                                 <span className="mt-1 flex items-center gap-1 text-[10px] text-slate-500">
                                   <Clock3 aria-hidden="true" className="size-3" />
-                                  {formatDuration(lesson.durationSeconds)}
+                                  {formatDuration(lesson.durationSeconds, t)}
                                 </span>
                               </span>
                             </button>
@@ -245,7 +245,7 @@ export default function RecordedCourseClient({ batchId }: { batchId: string }) {
                   {selectedLesson.durationSeconds && (
                     <span className="flex items-center gap-1.5 text-xs text-slate-400">
                       <Clock3 aria-hidden="true" className="size-3.5" />
-                      {formatDuration(selectedLesson.durationSeconds)}
+                      {formatDuration(selectedLesson.durationSeconds, t)}
                     </span>
                   )}
                 </div>

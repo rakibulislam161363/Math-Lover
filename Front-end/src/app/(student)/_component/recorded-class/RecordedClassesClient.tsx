@@ -33,14 +33,7 @@ export default function RecordedClassesClient() {
       </section>
 
       {enrollmentsQuery.isPending ? (
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.04]"
-            />
-          ))}
-        </div>
+        <RecordedClassesSkeleton />
       ) : enrollmentsQuery.isError ? (
         <div className="mt-5 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-5 py-6 text-sm text-rose-300">
           {t("Could not load your recorded classes.")}
@@ -106,4 +99,8 @@ export default function RecordedClassesClient() {
       )}
     </main>
   );
+}
+
+function RecordedClassesSkeleton() {
+  return <div aria-busy="true" aria-label="Loading recorded classes" className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((item) => <article key={item} className="overflow-hidden rounded-2xl border border-[#1E3A8A]/45 bg-[#0B1730]"><div className="h-40 animate-pulse bg-gradient-to-br from-blue-500/20 to-cyan-500/10" /><div className="space-y-3 p-4"><span className="block h-3 w-24 animate-pulse rounded bg-sky-300/15" /><span className="block h-5 w-3/4 animate-pulse rounded bg-white/10" /><span className="block h-10 animate-pulse rounded-lg bg-blue-400/15" /></div></article>)}</div>;
 }

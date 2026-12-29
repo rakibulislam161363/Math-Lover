@@ -12,6 +12,7 @@ type AuthenticatedUser = {
   email: string;
   fullName: string;
   avatarUrl: string | null;
+  phone: string | null;
   role: UserRole;
 };
 
@@ -67,6 +68,7 @@ export const auth = (...requiredRoles: UserRole[]) => {
         email: true,
         fullName: true,
         avatarUrl: true,
+        phone: true,
         role: true,
         isActive: true,
       },
@@ -91,6 +93,7 @@ export const auth = (...requiredRoles: UserRole[]) => {
       email: user.email,
       fullName: user.fullName,
       avatarUrl: user.avatarUrl,
+      phone: user.phone,
       role: user.role,
     };
     next();

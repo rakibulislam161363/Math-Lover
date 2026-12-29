@@ -14,10 +14,10 @@ import {
 import { getMaterial, type MaterialFileType } from "@/api/materials.api";
 import { useLanguage } from "@/providers/language.provider";
 
-function formatDate(value: string) {
+function formatDate(value: string, language: "bn" | "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -43,7 +43,7 @@ function pdfViewerUrl(fileUrl: string) {
 }
 
 export default function MaterialDetailsClient({ materialId }: { materialId: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const materialQuery = useQuery({
     queryKey: ["material", materialId],
     queryFn: () => getMaterial(materialId),
@@ -62,7 +62,7 @@ export default function MaterialDetailsClient({ materialId }: { materialId: stri
       </Link>
 
       {materialQuery.isPending ? (
-        <div className="mt-4 h-[70vh] animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.04]" />
+        <MaterialDetailsSkeleton />
       ) : materialQuery.isError || !material ? (
         <section className="mt-4 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-5 py-12 text-center">
           <FileText aria-hidden="true" className="mx-auto size-9 text-rose-300" />
@@ -86,7 +86,7 @@ export default function MaterialDetailsClient({ materialId }: { materialId: stri
                 {material.chapter?.title && (
                   <p className="mt-1 text-xs text-slate-400">{t("Chapter or topic")}: {material.chapter.title}</p>
                 )}
-                <p className="mt-1 text-[11px] text-slate-500">{t("Published")}: {formatDate(material.createdAt)}</p>
+                <p className="mt-1 text-[11px] text-slate-500">{t("Published")}: {formatDate(material.createdAt, language)}</p>
               </div>
               {material.fileType !== "LINK" && material.isPublished && (
                 <a
@@ -141,4 +141,8 @@ export default function MaterialDetailsClient({ materialId }: { materialId: stri
       )}
     </main>
   );
+}
+
+function MaterialDetailsSkeleton() {
+  return <div aria-busy="true" aria-label="Loading material" className="mt-4 space-y-4"><header className="rounded-2xl border border-blue-400/20 bg-[#0B1730] p-4 sm:p-5"><span className="block h-3 w-48 max-w-full animate-pulse rounded bg-cyan-300/10" /><span className="mt-3 block h-6 w-2/3 animate-pulse rounded bg-white/10" /><span className="mt-2 block h-3 w-40 animate-pulse rounded bg-slate-300/10" /></header><section className="overflow-hidden rounded-2xl border border-[#1E3A8A]/45 bg-[#0B1730]"><div className="flex items-center justify-between border-b border-white/[.06] px-4 py-3"><span className="h-4 w-28 animate-pulse rounded bg-white/10" /><span className="h-8 w-24 animate-pulse rounded-lg bg-blue-400/10" /></div><div className="min-h-[55vh] animate-pulse bg-[radial-gradient(circle_at_50%_35%,rgba(37,99,235,.12),transparent_40%),linear-gradient(135deg,rgba(7,21,47,.6),rgba(11,23,48,.95))]" /></section></div>;
 }

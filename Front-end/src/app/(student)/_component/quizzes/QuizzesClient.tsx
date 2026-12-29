@@ -28,22 +28,22 @@ type DisplayQuiz = BatchQuiz & { batch: Enrollment["batch"] };
 type QuizTab = "upcoming" | "results";
 const EMPTY_ATTEMPTS: QuizAttempt[] = [];
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, language: "bn" | "en") {
   if (!value) return "Date not set";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date not set";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   }).format(date);
 }
 
-function formatTime(value: string | null) {
+function formatTime(value: string | null, language: "bn" | "en") {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
@@ -122,7 +122,7 @@ function QuizCard({
   now: number;
   onDetails: (quiz: DisplayQuiz) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const startIn = daysUntil(quiz.startAt, now);
   const availableNow = startIn === 0 && (!quiz.endAt || new Date(quiz.endAt).getTime() > now);
 
@@ -143,12 +143,12 @@ function QuizCard({
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-300">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays aria-hidden="true" className="size-3 text-blue-300" />
-            {formatDate(quiz.startAt)}
+            {formatDate(quiz.startAt, language)}
           </span>
-          {formatTime(quiz.startAt) && (
+          {formatTime(quiz.startAt, language) && (
             <span className="inline-flex items-center gap-1.5">
               <Clock3 aria-hidden="true" className="size-3 text-blue-300" />
-              {formatTime(quiz.startAt)}
+            {formatTime(quiz.startAt, language)}
             </span>
           )}
           <span className="rounded-full border border-blue-300/15 bg-blue-400/[0.07] px-2 py-0.5 text-[9px] text-slate-300">
@@ -197,7 +197,7 @@ function QuizCard({
 }
 
 export default function QuizzesClient() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [tab, setTab] = useState<QuizTab>("upcoming");
   const [selectedQuiz, setSelectedQuiz] = useState<DisplayQuiz | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
@@ -304,14 +304,14 @@ export default function QuizzesClient() {
         </div>
       </section>
 
-      <section aria-label={t("Quiz summary")} className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
+      {isLoading ? <QuizSummarySkeleton /> : <section aria-label={t("Quiz summary")} className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         <StatCard label={t("Total Quizzes")} value={quizzes.length} icon={Trophy} color="blue" />
         <StatCard label={t("Completed")} value={completedQuizCount} icon={Check} color="green" />
         <StatCard label={t("Pending")} value={Math.max(0, quizzes.length - completedQuizCount)} icon={Clock3} color="amber" />
         <StatCard label={t("Average Score")} value={averageScore} icon={Star} color="purple" />
-      </section>
+      </section>}
 
-      <div className="mt-3 flex gap-2" role="tablist" aria-label={t("Quiz views")}>
+      {isLoading ? <QuizTabsSkeleton /> : <div className="mt-3 flex gap-2" role="tablist" aria-label={t("Quiz views")}>
         <button
           type="button"
           role="tab"
@@ -340,14 +340,10 @@ export default function QuizzesClient() {
           <ChartNoAxesColumnIncreasing aria-hidden="true" className="size-3.5" />
           {t("My Results")}
         </button>
-      </div>
+      </div>}
 
       {isLoading ? (
-        <div className="mt-3 grid gap-2.5">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.04]" />
-          ))}
-        </div>
+        <QuizListSkeleton />
       ) : isError ? (
         <section className="mt-3 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-5 py-10 text-center">
           <p className="text-sm text-rose-300">{t("Could not load quizzes.")}</p>
@@ -389,7 +385,7 @@ export default function QuizzesClient() {
                       <h2 className="truncate text-sm font-bold text-white">{attempt.quiz.title}</h2>
                       <p className="mt-1 text-[10px] text-slate-400">
                         {quiz ? `${t(quiz.batch.course.classLevel)} · ${quiz.batch.title} · ` : ""}
-                        {formatDate(attempt.submittedAt ?? attempt.startedAt)}
+                        {formatDate(attempt.submittedAt ?? attempt.startedAt, language)}
                       </p>
                     </div>
                   </div>
@@ -451,7 +447,7 @@ export default function QuizzesClient() {
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.035] p-3">
                 <p className="text-[10px] text-slate-400">{t("Starts")}</p>
-                <p className="mt-1 text-sm font-bold text-white">{formatDate(selectedQuiz.startAt)}</p>
+                <p className="mt-1 text-sm font-bold text-white">{formatDate(selectedQuiz.startAt, language)}</p>
               </div>
             </div>
             <button type="button" onClick={() => setSelectedQuiz(null)} className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-blue-300/15 bg-blue-500/10 text-sm font-semibold text-blue-100 transition hover:bg-blue-500/20">
@@ -462,4 +458,16 @@ export default function QuizzesClient() {
       )}
     </main>
   );
+}
+
+function QuizSummarySkeleton() {
+  return <section aria-busy="true" aria-label="Loading quiz summary" className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <article key={item} className="flex min-w-0 items-center gap-3 rounded-xl border border-[#1E3A8A]/55 bg-[#08162d] px-3 py-3 sm:px-4"><span className="size-9 shrink-0 animate-pulse rounded-xl bg-blue-400/10" /><span className="flex-1"><span className="block h-5 w-9 animate-pulse rounded bg-white/10" /><span className="mt-2 block h-2.5 w-20 animate-pulse rounded bg-slate-400/15" /></span></article>)}</section>;
+}
+
+function QuizTabsSkeleton() {
+  return <div aria-hidden="true" className="mt-3 flex gap-2"><span className="h-9 w-36 animate-pulse rounded-full bg-blue-500/20" /><span className="h-9 w-28 animate-pulse rounded-full border border-blue-400/15 bg-[#07162e]" /></div>;
+}
+
+function QuizListSkeleton() {
+  return <div aria-busy="true" aria-label="Loading quizzes" className="mt-3 grid gap-2.5">{[0, 1, 2].map((item) => <article key={item} className="grid gap-3 rounded-2xl border border-blue-500/40 bg-[#08162d] p-2 sm:grid-cols-[102px_minmax(0,1fr)_minmax(148px,180px)] sm:items-center sm:p-2.5"><div className="min-h-[104px] animate-pulse rounded-xl border border-blue-300/15 bg-[linear-gradient(135deg,rgba(23,37,84,.7),rgba(29,78,216,.25),rgba(14,116,144,.2))] sm:min-h-[96px]" /><div className="space-y-2 px-1"><span className="block h-2.5 w-40 max-w-full animate-pulse rounded bg-cyan-300/10" /><span className="block h-4 w-3/4 animate-pulse rounded bg-white/10" /><span className="block h-3 w-1/2 animate-pulse rounded bg-slate-300/10" /><span className="mt-2 block h-3 w-32 animate-pulse rounded bg-blue-300/10" /></div><div className="flex items-center justify-between gap-3 border-t border-white/[.07] px-1 pt-3 sm:h-full sm:justify-center sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0"><span className="h-8 w-24 animate-pulse rounded bg-amber-400/10" /><span className="h-9 w-24 animate-pulse rounded-full bg-blue-500/20" /></div></article>)}</div>;
 }

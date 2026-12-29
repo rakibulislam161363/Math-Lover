@@ -48,10 +48,10 @@ function MaterialTypeIcon({ type }: { type: MaterialFileType }) {
   return <FileText aria-hidden="true" className="size-7" />;
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, language: "bn" | "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -59,7 +59,7 @@ function formatDate(value: string) {
 }
 
 export default function MaterialsClient() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState("");
   const [batchFilter, setBatchFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState<MaterialTypeFilter>("ALL");
@@ -189,11 +189,7 @@ export default function MaterialsClient() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-52 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.04]" />
-          ))}
-        </div>
+        <MaterialsSkeleton />
       ) : isError ? (
         <section className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-5 py-10 text-center text-sm text-rose-300">
           {t("Could not load study materials.")}
@@ -236,7 +232,7 @@ export default function MaterialsClient() {
                   </p>
                 )}
                 <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-2.5">
-                  <span className="text-[10px] text-slate-400">{t("Published")}: {formatDate(material.createdAt)}</span>
+                  <span className="text-[10px] text-slate-400">{t("Published")}: {formatDate(material.createdAt, language)}</span>
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/dashboard/materials/${encodeURIComponent(material.id)}`}
@@ -263,4 +259,8 @@ export default function MaterialsClient() {
       )}
     </main>
   );
+}
+
+function MaterialsSkeleton() {
+  return <div aria-busy="true" aria-label="Loading study materials" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((item) => <article key={item} className="rounded-2xl border border-blue-400/20 bg-[#0B1730] p-3"><div className="flex h-14 animate-pulse items-center justify-center rounded-xl border border-blue-400/10 bg-blue-500/10" /><span className="mt-3 block h-2.5 w-12 animate-pulse rounded bg-sky-300/15" /><span className="mt-2 block h-4 w-3/4 animate-pulse rounded bg-white/10" /><span className="mt-2 block h-3 w-1/2 animate-pulse rounded bg-slate-300/10" /><div className="mt-4 flex justify-between border-t border-white/[.06] pt-3"><span className="h-3 w-20 animate-pulse rounded bg-slate-300/10" /><span className="h-8 w-20 animate-pulse rounded-lg bg-blue-400/15" /></div></article>)}</div>;
 }
