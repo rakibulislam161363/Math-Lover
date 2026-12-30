@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLogin } from "@/hooks";
 import { useLanguage } from "@/providers/language.provider";
 import { toast } from "@/components/ui/toast";
+import { getMe } from "@/api/auth.api";
 
 function getLoginErrorMessage(error: unknown): string {
   if (typeof error === "object" && error !== null) {
@@ -61,9 +63,10 @@ export default function LoginForm() {
         description: t("Welcome back"),
         type: "success",
       });
+      const currentUser = await getMe();
       await queryClient.invalidateQueries({ queryKey: ["user"] });
       const redirect = new URLSearchParams(window.location.search).get("redirect");
-      let destination = "/dashboard";
+      let destination = currentUser.data.user.role === "ADMIN" ? "/admin" : "/dashboard";
       if (
         redirect?.startsWith("/") &&
         !redirect.startsWith("//") &&
@@ -130,6 +133,11 @@ export default function LoginForm() {
             </button>
           </span>
         </label>
+        <div className="-mt-1 flex justify-end">
+          <Link href="/forgot-password" className="text-xs font-semibold text-blue-300 transition hover:text-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+            {t("Forgot password?")}
+          </Link>
+        </div>
         {errorMessage && (
           <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
             {t(errorMessage)}

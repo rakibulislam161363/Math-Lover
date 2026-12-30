@@ -77,7 +77,7 @@ export default function AccountMenu({ user }: { user: AuthenticatedUser }) {
           className="flex flex-col p-1.5"
         >
           <Link
-            href={user.role === "ADMIN" ? "/admin/payments" : "/dashboard"}
+            href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
             onClick={closeAccountMenu}
             className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-cyan-300/10 hover:text-cyan-100"
           >

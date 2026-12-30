@@ -29,3 +29,11 @@ export function getMe() {
 export function googleOAuth(payload: { idToken: string }) {
   return apiClient("/api/auth/google-login", { method: "POST", body: payload });
 }
+
+export function requestPasswordReset(email: string) {
+  return apiClient("/api/auth/forgot-password", { method: "POST", body: { email } });
+}
+
+export function resetPassword(payload: { email: string; otp: string; newPassword: string }) {
+  return apiClient("/api/auth/reset-password", { method: "POST", body: payload });
+}

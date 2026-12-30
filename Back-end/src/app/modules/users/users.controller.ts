@@ -43,7 +43,22 @@ const upsertMyStudentProfile = catchAsync(
   },
 );
 
+const updateMyAvatar = catchAsync(async (req: Request, res: Response) => {
+  if (!req.file) {
+    throw new HttpError(httpStatus.BAD_REQUEST, "Select an image to upload.");
+  }
+
+  const user = await usersService.updateAvatar(requireUserId(req), req.file);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Profile photo updated successfully.",
+    data: user,
+  });
+});
+
 export const usersController = {
   getMyStudentProfile,
   upsertMyStudentProfile,
+  updateMyAvatar,
 };

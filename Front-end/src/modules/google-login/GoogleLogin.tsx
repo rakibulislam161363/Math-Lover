@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "@/components/ui/toast";
+import { getMe } from "@/api/auth.api";
 import { useGoogleOAuth } from "@/hooks";
 import { GoogleLogin } from "@react-oauth/google";
 import { useRouter } from "next/navigation";
@@ -55,13 +56,14 @@ export default function GoogleLoginComponent() {
       { idToken },
       {
         onSuccess: async () => {
+          const currentUser = await getMe();
           await queryClient.invalidateQueries({ queryKey: ["user"] });
           toast.add({
             title: "Logged in Successfully",
             description: "Welcome back",
             type: "success",
           });
-          router.push("/");
+          router.push(currentUser.data.user.role === "ADMIN" ? "/admin" : "/dashboard");
         },
         onError: (err) => {
           toast.add({

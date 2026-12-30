@@ -25,3 +25,12 @@ export function getMyStudentProfile() {
 export function saveMyStudentProfile(input: StudentProfileInput) {
   return apiClient<ApiResponse<StudentProfile>>("/api/profile/me", { method: "PUT", body: input }).then((response) => response.data);
 }
+
+export function uploadMyAvatar(file: File) {
+  const body = new FormData();
+  body.append("avatar", file);
+  return apiClient<ApiResponse<{ id: string; fullName: string; email: string; avatarUrl: string }>>("/api/profile/avatar", {
+    method: "POST",
+    body,
+  }).then((response) => response.data);
+}
