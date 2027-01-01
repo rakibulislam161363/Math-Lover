@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const userIdParamsSchema = z.object({ id: z.uuid() });
+
 export const studentProfileValidationSchema = z.object({
   classLevel: z
     .enum(["CLASS_6", "CLASS_7", "CLASS_8", "CLASS_9", "CLASS_10"])

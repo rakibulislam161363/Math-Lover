@@ -10,6 +10,7 @@ import {
   CourseCreateInput,
   CourseUpdateInput,
 } from "./courses.interface";
+import { HttpError } from "../../utils/httpError";
 
 export const listCourses = async (
   userRole: UserRole,
@@ -133,8 +134,16 @@ export const getCourse = async (
 export const updateCourse = (id: string, data: CourseUpdateInput) =>
   prisma.course.update({ where: { id }, data });
 
-export const deleteCourse = (id: string) =>
-  prisma.course.delete({ where: { id } });
+export const deleteCourse = async (id: string) => {
+  const linkedBatches = await prisma.batch.count({ where: { courseId: id } });
+  if (linkedBatches > 0) {
+    throw new HttpError(
+      409,
+      `This course still has ${linkedBatches} linked batch${linkedBatches === 1 ? "" : "es"}. Remove or archive those batches before deleting the course.`,
+    );
+  }
+  return prisma.course.delete({ where: { id } });
+};
 
 export const listBatches = async (
   courseId: string | undefined,

@@ -71,7 +71,7 @@ export const listEnrollments = () =>
   prisma.enrollment.findMany({
     include: {
       student: {
-        select: { id: true, fullName: true, email: true, phone: true },
+        select: { id: true, fullName: true, email: true, phone: true, isActive: true },
       },
       batch: { include: { course: true } },
     },

@@ -16,6 +16,15 @@ export type LiveSession = {
   status: string;
 };
 
+export type LiveSessionInput = {
+  title: string;
+  topic?: string | null;
+  startsAt: string;
+  endsAt: string;
+  meetUrl?: string | null;
+  status?: "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED";
+};
+
 export type StudentLiveSession = LiveSession & {
   batch: {
     id: string;
@@ -33,6 +42,20 @@ export type StudentLiveSession = LiveSession & {
 export function getBatchSessions(batchId: string) {
   return apiClient<ApiResponse<LiveSession[]>>(
     `/api/batches/${encodeURIComponent(batchId)}/sessions`,
+  ).then((response) => response.data);
+}
+
+export function createBatchSession(batchId: string, input: LiveSessionInput) {
+  return apiClient<ApiResponse<LiveSession>>(
+    `/api/batches/${encodeURIComponent(batchId)}/sessions`,
+    { method: "POST", body: input },
+  ).then((response) => response.data);
+}
+
+export function updateLiveSession(sessionId: string, input: Partial<LiveSessionInput>) {
+  return apiClient<ApiResponse<LiveSession>>(
+    `/api/sessions/${encodeURIComponent(sessionId)}`,
+    { method: "PATCH", body: input },
   ).then((response) => response.data);
 }
 

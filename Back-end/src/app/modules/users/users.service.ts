@@ -2,9 +2,30 @@ import type { UploadApiResponse } from "cloudinary";
 import { prisma } from "../../lib/prisma";
 import { cloudinary } from "../../lib/cloudinary";
 import { StudentProfileInput } from "./users.interface";
+import { HttpError } from "../../utils/httpError";
 
 export const getStudentProfile = (userId: string) =>
   prisma.studentProfile.findUnique({ where: { userId } });
+
+export const deactivateStudent = async (userId: string) =>
+  prisma.$transaction(async (tx) => {
+    const student = await tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, isActive: true },
+    });
+    if (!student || student.role !== "STUDENT") {
+      throw new HttpError(404, "Student not found.");
+    }
+    if (!student.isActive) {
+      return { id: student.id, isActive: false };
+    }
+    await tx.refreshSession.deleteMany({ where: { userId } });
+    return tx.user.update({
+      where: { id: userId },
+      data: { isActive: false },
+      select: { id: true, isActive: true },
+    });
+  });
 
 export const upsertStudentProfile = (
   userId: string,

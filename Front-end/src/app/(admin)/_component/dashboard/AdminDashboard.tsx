@@ -15,7 +15,7 @@ async function loadDashboard() {
   ]);
   const sessionResults = await Promise.allSettled(batches.map((batch) => getBatchSessions(batch.id)));
   const sessions = sessionResults.flatMap((result) => result.status === "fulfilled" ? result.value : []);
-  return { courses, batches, enrollments, payments, sessions };
+  return { courses, batches, enrollments, payments, sessions, loadedAt: Date.now() };
 }
 
 export default function AdminDashboard() {
@@ -28,8 +28,7 @@ export default function AdminDashboard() {
   const students = new Set(data.enrollments.filter((item) => ["ACTIVE", "COMPLETED"].includes(item.status)).map((item) => item.student.id)).size;
   const successfulPayments = data.payments.filter((payment) => payment.status === "SUCCESS");
   const revenue = successfulPayments.filter((payment) => payment.currency === "BDT").reduce((sum, payment) => sum + Number(payment.amount), 0);
-  const now = Date.now();
-  const sessions = data.sessions.filter((session) => new Date(session.startsAt).getTime() >= now && !["CANCELLED", "COMPLETED"].includes(session.status)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const sessions = data.sessions.filter((session) => new Date(session.startsAt).getTime() >= data.loadedAt && !["CANCELLED", "COMPLETED"].includes(session.status)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   return <div className="mx-auto w-full max-w-[1440px] space-y-4 px-3 py-4 sm:px-6">
     <section className="rounded-2xl border border-blue-500/40 bg-[radial-gradient(ellipse_at_70%_30%,rgba(29,78,216,.33),transparent_45%),linear-gradient(110deg,#07142e,#06112a_60%,#081b46)] px-5 py-6 sm:px-7">
       <p className="text-[10px] font-bold uppercase tracking-[.2em] text-blue-300">{t("Platform overview")}</p>

@@ -4,10 +4,11 @@ import { UserRole } from "../../../generated/prisma/enums";
 import { auth } from "../../middleware/auth";
 import { validateRequest } from "../../middleware/validateRequest";
 import { usersController } from "./users.controller";
-import { studentProfileValidationSchema } from "./users.validation";
+import { studentProfileValidationSchema, userIdParamsSchema } from "./users.validation";
 import { HttpError } from "../../utils/httpError";
 
 const router = Router();
+const adminOnly = auth(UserRole.ADMIN);
 const studentOnly = auth(UserRole.STUDENT);
 const avatarUpload = multer({
   storage: multer.memoryStorage(),
@@ -47,6 +48,12 @@ router.post(
   studentOnly,
   parseAvatarUpload,
   usersController.updateMyAvatar,
+);
+router.delete(
+  "/:id",
+  adminOnly,
+  validateRequest(userIdParamsSchema, "params"),
+  usersController.deactivateStudent,
 );
 
 export default router;

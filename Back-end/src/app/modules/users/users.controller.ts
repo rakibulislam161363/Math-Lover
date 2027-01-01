@@ -57,8 +57,19 @@ const updateMyAvatar = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const deactivateStudent = catchAsync(async (req: Request, res: Response) => {
+  const result = await usersService.deactivateStudent(req.params.id as string);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Student account deleted successfully.",
+    data: result,
+  });
+});
+
 export const usersController = {
   getMyStudentProfile,
   upsertMyStudentProfile,
   updateMyAvatar,
+  deactivateStudent,
 };
