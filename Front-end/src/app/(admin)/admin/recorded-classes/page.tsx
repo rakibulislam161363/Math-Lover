@@ -1,5 +1,8 @@
-import AdminSectionPage from "../../_component/AdminSectionPage";
+import RecordedClassesManagement from "../../_component/recorded-classes/RecordedClassesManagement";
+
+// Recorded class data loads in the browser behind the admin session check.
+export const instant = false;
 
 export default function AdminRecordedClassesPage() {
-  return <AdminSectionPage title="Recorded Classes" description="Recorded class videos are organized by batch. Open a batch to manage its chapters and lessons." relatedHref="/admin/batches" relatedLabel="View batches" />;
+  return <RecordedClassesManagement />;
 }

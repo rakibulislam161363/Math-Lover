@@ -60,6 +60,10 @@ const updateQuiz = respond("Quiz updated successfully.", (req) =>
   quizzesService.updateQuiz(param(req, "id"), req.body as QuizUpdateInput),
 );
 
+const deleteQuiz = respond("Quiz deleted successfully.", (req) =>
+  quizzesService.deleteQuiz(param(req, "id")),
+);
+
 const startQuizAttempt = respond(
   "Quiz attempt started successfully.",
   (req) =>
@@ -94,6 +98,7 @@ export const quizzesController = {
   listQuizzes,
   createQuiz,
   updateQuiz,
+  deleteQuiz,
   startQuizAttempt,
   submitQuizAttempt,
   listMyQuizAttempts,

@@ -1,8 +1,10 @@
-import { Router } from "express";
+import { RequestHandler, Router } from "express";
+import multer from "multer";
 import { UserRole } from "../../../generated/prisma/enums";
 import { auth } from "../../middleware/auth";
 import { validateRequest } from "../../middleware/validateRequest";
 import { assignmentsController } from "./assignments.controller";
+import { HttpError } from "../../utils/httpError";
 import {
   assignmentIdParamsSchema,
   assignmentSubmissionsParamsSchema,
@@ -19,6 +21,33 @@ const router = Router();
 const adminOnly = auth(UserRole.ADMIN);
 const authenticated = auth();
 const studentOnly = auth(UserRole.STUDENT);
+const assignmentFileUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    const allowed = new Set([
+      "application/pdf", "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.oasis.opendocument.text", "application/rtf", "text/rtf", "text/plain", "text/csv",
+      "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/zip", "application/x-zip-compressed",
+    ]);
+    if (allowed.has(file.mimetype)) callback(null, true);
+    else callback(new HttpError(400, "Choose a PDF, Word, Excel, PowerPoint, text, or ZIP file."));
+  },
+});
+const parseAssignmentUpload: RequestHandler = (req, res, next) => {
+  assignmentFileUpload.single("attachment")(req, res, (error) => {
+    if (!error) return next();
+    if (error instanceof multer.MulterError) {
+      return next(new HttpError(error.code === "LIMIT_FILE_SIZE" ? 413 : 400, error.code === "LIMIT_FILE_SIZE" ? "Assignment files must be 25 MB or smaller." : "Upload one file at a time."));
+    }
+    return next(error);
+  });
+};
+
+router.post("/assignments/attachment", adminOnly, parseAssignmentUpload, assignmentsController.uploadAssignmentAttachment);
 
 router.get(
   "/batches/:batchId/assignments",

@@ -15,6 +15,7 @@ export type RecordedLesson = {
   durationSeconds: number | null;
   sortOrder: number;
   isPublished: boolean;
+  createdAt?: string;
 };
 
 export type RecordedChapter = {
@@ -36,6 +37,52 @@ export type LessonProgress = {
 export function getRecordedChapters(batchId: string) {
   return apiClient<ApiResponse<RecordedChapter[]>>(
     `/api/batches/${encodeURIComponent(batchId)}/chapters`,
+  ).then((response) => response.data);
+}
+
+export type RecordedChapterInput = {
+  title: string;
+  description?: string | null;
+  sortOrder?: number;
+  isPublished?: boolean;
+};
+
+export type RecordedLessonInput = {
+  title: string;
+  description?: string | null;
+  videoProvider?: "YOUTUBE";
+  // The backend validates this value and stores only the extracted YouTube ID.
+  videoId: string;
+  durationSeconds?: number | null;
+  sortOrder?: number;
+  isPublished?: boolean;
+};
+
+export function createRecordedChapter(batchId: string, input: RecordedChapterInput) {
+  return apiClient<ApiResponse<RecordedChapter>>(
+    `/api/batches/${encodeURIComponent(batchId)}/chapters`,
+    { method: "POST", body: input },
+  ).then((response) => response.data);
+}
+
+export function createRecordedLesson(chapterId: string, input: RecordedLessonInput) {
+  return apiClient<ApiResponse<RecordedLesson>>(
+    `/api/chapters/${encodeURIComponent(chapterId)}/lessons`,
+    { method: "POST", body: input },
+  ).then((response) => response.data);
+}
+
+export function updateRecordedLesson(id: string, input: Partial<RecordedLessonInput>) {
+  return apiClient<ApiResponse<RecordedLesson>>(
+    `/api/lessons/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: input },
+  ).then((response) => response.data);
+}
+
+export function deleteRecordedLesson(id: string) {
+  return apiClient<ApiResponse<RecordedLesson>>(
+    `/api/lessons/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
   ).then((response) => response.data);
 }
 

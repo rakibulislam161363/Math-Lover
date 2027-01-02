@@ -4,6 +4,7 @@ model Quiz {
   title           String
   description     String?
   totalMarks      Decimal  @db.Decimal(8, 2)
+  passingMarks    Decimal? @db.Decimal(8, 2)
   durationMinutes Int?
   startAt         DateTime?
   endAt           DateTime?

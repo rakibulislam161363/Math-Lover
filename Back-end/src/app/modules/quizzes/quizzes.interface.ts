@@ -18,7 +18,9 @@ export type QuizCreateInput = Omit<
   "batchId" | "questions"
 > & { questions?: QuizQuestionInput[] };
 
-export type QuizUpdateInput = Prisma.QuizUncheckedUpdateInput;
+export type QuizUpdateInput = Omit<Prisma.QuizUncheckedUpdateInput, "questions"> & {
+  questions?: QuizQuestionInput[];
+};
 
 export type QuizAnswersInput = {
   answers?: Array<{

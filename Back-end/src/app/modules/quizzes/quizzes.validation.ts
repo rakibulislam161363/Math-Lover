@@ -18,7 +18,7 @@ export const attemptIdParamsSchema = z.object({
   attemptId: uuidSchema,
 });
 
-const quizQuestionSchema = z.object({
+export const quizQuestionSchema = z.object({
   questionText: z.string().trim().min(1),
   questionType: z.enum(["MCQ", "TRUE_FALSE"]).optional(),
   marks: z.number().positive(),
@@ -45,11 +45,16 @@ export const createQuizValidationSchema = z
     title: z.string().trim().min(1).max(255),
     description: z.string().trim().nullable().optional(),
     totalMarks: z.number().positive().max(999999.99),
+    passingMarks: z.number().min(0).max(999999.99).nullable().optional(),
     durationMinutes: z.number().int().positive().nullable().optional(),
     startAt: quizDateSchema,
     endAt: quizDateSchema,
     isPublished: z.boolean().optional(),
     questions: z.array(quizQuestionSchema).optional(),
+  })
+  .refine((quiz) => quiz.passingMarks == null || quiz.passingMarks <= quiz.totalMarks, {
+    message: "Passing marks cannot exceed total marks.",
+    path: ["passingMarks"],
   })
   .refine((quiz) => !quiz.startAt || !quiz.endAt || quiz.endAt > quiz.startAt, {
     message: "Quiz end time must be after its start time.",
@@ -61,6 +66,8 @@ export const updateQuizValidationSchema = z
     title: z.string().trim().min(1).max(255).optional(),
     description: z.string().trim().nullable().optional(),
     totalMarks: z.number().positive().max(999999.99).optional(),
+    passingMarks: z.number().min(0).max(999999.99).nullable().optional(),
+    questions: z.array(quizQuestionSchema).optional(),
     durationMinutes: z.number().int().positive().nullable().optional(),
     startAt: quizDateSchema,
     endAt: quizDateSchema,
@@ -68,6 +75,10 @@ export const updateQuizValidationSchema = z
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided.",
+  })
+  .refine((data) => data.passingMarks == null || data.totalMarks === undefined || data.passingMarks <= data.totalMarks, {
+    message: "Passing marks cannot exceed total marks.",
+    path: ["passingMarks"],
   })
   .refine(
     (quiz) =>
@@ -79,7 +90,8 @@ export const updateQuizValidationSchema = z
     {
       message: "Quiz end time must be after its start time.",
       path: ["endAt"],
-  });
+    },
+  );
 
 export const submitQuizAttemptValidationSchema = z.object({
   answers: z

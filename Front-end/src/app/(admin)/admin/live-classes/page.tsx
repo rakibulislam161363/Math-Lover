@@ -1,4 +1,4 @@
-import LiveClassesManagement from "../../_component/LiveClassesManagement";
+import LiveClassesManagement from "../../_component/live-classes/LiveClassesManagement";
 
 export const instant = false;
 

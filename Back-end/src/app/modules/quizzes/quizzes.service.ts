@@ -16,7 +16,7 @@ export const listQuizzes = (
   if (userRole === UserRole.ADMIN) {
     return prisma.quiz.findMany({
       where: { batchId },
-      include: { questions: { include: { options: true } } },
+      include: { questions: { include: { options: true } }, _count: { select: { attempts: true } } },
     });
   }
 
@@ -72,9 +72,10 @@ export const createQuiz = (batchId: string, data: QuizCreateInput) => {
 };
 
 export const updateQuiz = async (id: string, data: QuizUpdateInput) => {
+  const { questions, ...quizData } = data;
   const existing = await prisma.quiz.findUnique({
     where: { id },
-    select: { startAt: true, endAt: true },
+    select: { startAt: true, endAt: true, totalMarks: true, passingMarks: true, attempts: { select: { id: true }, take: 1 } },
   });
   if (!existing) {
     throw new HttpError(httpStatus.NOT_FOUND, "Quiz not found.");
@@ -83,15 +84,48 @@ export const updateQuiz = async (id: string, data: QuizUpdateInput) => {
   const startAt =
     data.startAt === undefined ? existing.startAt : data.startAt;
   const endAt = data.endAt === undefined ? existing.endAt : data.endAt;
+  const totalMarks = Number(data.totalMarks ?? existing.totalMarks);
+  const passingMarks = data.passingMarks === undefined ? (existing.passingMarks === null ? null : Number(existing.passingMarks)) : data.passingMarks === null ? null : Number(data.passingMarks);
+  if (passingMarks !== null && passingMarks > totalMarks) {
+    throw new HttpError(httpStatus.BAD_REQUEST, "Passing marks cannot exceed total marks.");
+  }
   if (startAt && endAt && endAt <= startAt) {
     throw new HttpError(
       httpStatus.BAD_REQUEST,
       "Quiz end time must be after its start time.",
     );
   }
-
-  return prisma.quiz.update({ where: { id }, data });
+  return prisma.$transaction(async (tx) => {
+    if (questions !== undefined) {
+      if (existing.attempts.length) {
+        throw new HttpError(httpStatus.CONFLICT, "Questions cannot be changed after students have started an attempt.");
+      }
+      await tx.quizQuestion.deleteMany({ where: { quizId: id } });
+      for (const question of questions) {
+        await tx.quizQuestion.create({
+          data: {
+            quizId: id,
+            questionText: question.questionText,
+            questionType: question.questionType,
+            marks: question.marks,
+            sortOrder: question.sortOrder,
+            options: question.options?.length ? { create: question.options } : undefined,
+          },
+        });
+      }
+    }
+    return tx.quiz.update({ where: { id }, data: quizData });
+  });
 };
+
+export const deleteQuiz = (id: string) =>
+  prisma.$transaction(async (tx) => {
+    const quiz = await tx.quiz.findUnique({ where: { id }, select: { id: true } });
+    if (!quiz) throw new HttpError(httpStatus.NOT_FOUND, "Quiz not found.");
+    await tx.quizAttempt.deleteMany({ where: { quizId: id } });
+    await tx.quizQuestion.deleteMany({ where: { quizId: id } });
+    return tx.quiz.delete({ where: { id } });
+  });
 
 export const startQuizAttempt = async (quizId: string, studentId: string) => {
   const quiz = await prisma.quiz.findUnique({

@@ -36,6 +36,12 @@ router.patch(
   validateRequest(updateQuizValidationSchema),
   quizzesController.updateQuiz,
 );
+router.delete(
+  "/quizzes/:id",
+  adminOnly,
+  validateRequest(quizIdParamsSchema, "params"),
+  quizzesController.deleteQuiz,
+);
 router.post(
   "/quizzes/:quizId/attempts",
   auth(UserRole.STUDENT),

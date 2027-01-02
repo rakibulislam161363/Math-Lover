@@ -1,5 +1,8 @@
-import AdminSectionPage from "../../_component/AdminSectionPage";
+import AssignmentManagement from "../../_component/assignments/AssignmentManagement";
+
+// Assignment data loads in the browser behind the admin session check.
+export const instant = false;
 
 export default function AdminAssignmentsPage() {
-  return <AdminSectionPage title="Assignments" description="Create and review assignments for a specific batch from its course workspace." relatedHref="/admin/batches" relatedLabel="View batches" />;
+  return <AssignmentManagement />;
 }

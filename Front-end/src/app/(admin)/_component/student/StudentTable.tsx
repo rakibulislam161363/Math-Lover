@@ -7,6 +7,16 @@ import { useLanguage } from "@/providers/language.provider";
 
 type EditableStatus = "ACTIVE" | "SUSPENDED" | "CANCELLED";
 
+export function StudentTableSkeleton() {
+  return <section aria-hidden="true" className="overflow-hidden rounded-xl border border-blue-500/35 bg-[#061229]">
+    <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-collapse text-left">
+      <thead className="bg-blue-500/[.06]"><tr>{Array.from({ length: 8 }, (_, index) => <th key={index} className="px-3 py-2.5"><div className="h-2 w-12 animate-pulse rounded bg-blue-200/10" /></th>)}</tr></thead>
+      <tbody className="divide-y divide-blue-400/10">{Array.from({ length: 6 }, (_, row) => <tr key={row}>{Array.from({ length: 8 }, (_, column) => <td key={column} className="px-3 py-3"><div className={`h-3 animate-pulse rounded bg-blue-200/10 ${column === 1 ? "w-28" : column === 7 ? "w-16" : "w-20"}`} /></td>)}</tr>)}</tbody>
+    </table></div>
+    <div className="flex items-center justify-between border-t border-blue-400/10 px-3 py-2"><div className="h-2.5 w-36 animate-pulse rounded bg-blue-200/10" /><div className="h-7 w-24 animate-pulse rounded bg-blue-200/10" /></div>
+  </section>;
+}
+
 export default function StudentTable({ rows, onUpdate, onDelete, isSaving, isDeleting, actionError, onClearActionError }: {
   rows: AdminEnrollment[];
   onUpdate: (enrollment: AdminEnrollment, status: EditableStatus, reason: string) => Promise<void>;

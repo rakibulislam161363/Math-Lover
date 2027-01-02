@@ -1,0 +1,2 @@
+ALTER TABLE "Quiz"
+ADD COLUMN "passingMarks" DECIMAL(8,2);

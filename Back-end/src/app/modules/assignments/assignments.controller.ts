@@ -123,6 +123,12 @@ const reviewSubmission = respond(
     ),
 );
 
+const uploadAssignmentAttachment = catchAsync(async (req: Request, res: Response) => {
+  if (!req.file) throw new HttpError(httpStatus.BAD_REQUEST, "Choose an assignment file to upload.");
+  const data = await assignmentsService.uploadAssignmentAttachment(req.file);
+  sendResponse(res, { success: true, statusCode: httpStatus.OK, message: "Assignment file uploaded successfully.", data });
+});
+
 export const assignmentsController = {
   listAssignments,
   createAssignment,
@@ -133,4 +139,5 @@ export const assignmentsController = {
   submitAssignment,
   listMySubmissions,
   reviewSubmission,
+  uploadAssignmentAttachment,
 };

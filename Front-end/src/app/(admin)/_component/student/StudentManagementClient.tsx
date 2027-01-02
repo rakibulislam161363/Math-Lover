@@ -7,7 +7,7 @@ import { useLanguage } from "@/providers/language.provider";
 import StudentFilters from "./StudentFilters";
 import StudentManagementHeader from "./StudentManagementHeader";
 import StudentStats from "./StudentStats";
-import StudentTable from "./StudentTable";
+import StudentTable, { StudentTableSkeleton } from "./StudentTable";
 
 type EditableStatus = "ACTIVE" | "SUSPENDED" | "CANCELLED";
 
@@ -94,7 +94,10 @@ export default function StudentManagementClient() {
 
   return <div className="mx-auto w-full max-w-[1440px] space-y-2.5 px-3 py-3 sm:space-y-3 sm:px-5 sm:py-4 xl:px-7">
     <StudentManagementHeader />
-    {studentsQuery.isPending ? <div className="grid animate-pulse grid-cols-2 gap-2 sm:grid-cols-4">{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-[66px] rounded-xl bg-blue-900/20" />)}</div> : studentsQuery.isError ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/[.06] p-4 text-sm text-rose-200">{t("Could not load student data. Please refresh and try again.")}</p> : <>
+    {studentsQuery.isPending ? <>
+      <div aria-hidden="true" className="grid animate-pulse grid-cols-2 gap-2 sm:grid-cols-4">{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-[66px] rounded-xl bg-blue-900/20" />)}</div>
+      <StudentTableSkeleton />
+    </> : studentsQuery.isError ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-500/[.06] p-4 text-sm text-rose-200">{t("Could not load student data. Please refresh and try again.")}</p> : <>
       <StudentStats total={activeAccounts.length} active={active} inactive={inactive} growth={getGrowthRate(activeAccounts)} />
       <StudentFilters search={search} onSearch={setSearch} batch={batch} onBatch={setBatch} classLevel={classLevel} onClassLevel={setClassLevel} status={status} onStatus={setStatus} batches={batches} classes={classes} />
       <StudentTable rows={filtered} onUpdate={updateStatus} onDelete={deleteStudent} isSaving={statusMutation.isPending} isDeleting={deleteMutation.isPending} actionError={actionError} onClearActionError={() => setActionError("")} />

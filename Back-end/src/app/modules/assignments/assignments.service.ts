@@ -1,6 +1,8 @@
 import httpStatus from "http-status";
+import type { UploadApiResponse } from "cloudinary";
 import { UserRole } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import { cloudinary } from "../../lib/cloudinary";
 import { HttpError } from "../../utils/httpError";
 import {
   AssignmentCreateInput,
@@ -37,7 +39,7 @@ export const listAssignments = (
             },
           }),
     },
-    include: { batch: { include: { course: true } } },
+    include: { batch: { include: { course: true } }, ...(isAdmin ? { _count: { select: { submissions: true } } } : {}) },
     orderBy: { createdAt: "desc" },
   });
 };
@@ -208,3 +210,20 @@ export const reviewSubmission = async (
     },
   });
 };
+
+export async function uploadAssignmentAttachment(file: Express.Multer.File) {
+  const uploaded = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "math-lover/assignment-files", resource_type: "raw", use_filename: true, unique_filename: true },
+      (error, result) => {
+        if (error || !result) {
+          reject(error ?? new Error("Cloudinary did not return an uploaded file."));
+          return;
+        }
+        resolve(result);
+      },
+    );
+    stream.end(file.buffer);
+  });
+  return { attachmentUrl: uploaded.secure_url, fileName: file.originalname };
+}
